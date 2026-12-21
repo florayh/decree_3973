@@ -7,36 +7,36 @@
 \toprule
  & Lg. private & Sm. private & Communal & Untitled public & Indigenous & Protected \\
 \midrule
-Primary forest loss & -0.018$^{+}$ & 0.001 & -0.008 & 0.022*** & 0.002* & -0.000 \\
- & (0.009) & (0.003) & (0.005) & (0.004) & (0.001) & (0.001) \\
-Treated mean (pre) & 0.035 & 0.037 & 0.037 & 0.022 & 0.007 & 0.010 \\
+Primary forest loss & -1.24 & 0.04 & -0.69 & 5.06*** & 0.69** & -0.07 \\
+ & (0.95) & (0.28) & (0.52) & (1.07) & (0.25) & (0.07) \\
+Treated mean (pre) & 5.98 & 4.01 & 3.52 & 2.12 & 0.58 & 0.85 \\
 [0.5em]
-Agriculture (total) & 0.117*** & 0.016$^{+}$ & 0.039*** & 0.062*** & 0.009*** & 0.008** \\
- & (0.019) & (0.009) & (0.006) & (0.006) & (0.003) & (0.003) \\
-Treated mean (pre) & 1.000 & 1.814 & 0.453 & 0.464 & 0.045 & 0.138 \\
+Agriculture (total) & 11.74*** & 2.44** & 3.78*** & 5.25*** & 0.83** & 0.77*** \\
+ & (2.03) & (0.92) & (0.67) & (0.63) & (0.26) & (0.21) \\
+Treated mean (pre) & 60.60 & 126.44 & 43.10 & 25.95 & 4.37 & 13.15 \\
 [0.5em]
-Soy area & 0.026*** & 0.035* & 0.022*** & 0.005 & 0.000* & 0.002* \\
- & (0.006) & (0.014) & (0.007) & (0.004) & (0.000) & (0.001) \\
-Treated mean (pre) & 0.111 & 0.251 & 0.045 & 0.044 & 0.000 & 0.008 \\
+Soy area & 2.41*** & 3.10* & 2.34** & 0.52 & 0.03* & 0.20* \\
+ & (0.57) & (1.41) & (0.74) & (0.48) & (0.01) & (0.09) \\
+Treated mean (pre) & 1.58 & 4.84 & 3.86 & 0.41 & 0.05 & 0.17 \\
 [0.5em]
-Pasture & 0.075*** & -0.027 & -0.001 & 0.037*** & 0.002$^{+}$ & 0.007** \\
- & (0.019) & (0.017) & (0.008) & (0.003) & (0.001) & (0.002) \\
-Treated mean (pre) & 0.578 & 0.490 & 0.198 & 0.239 & 0.021 & 0.071 \\
+Pasture & 7.91*** & -2.52 & 0.30 & 2.43*** & 0.15 & 0.58*** \\
+ & (1.94) & (1.70) & (0.60) & (0.25) & (0.10) & (0.15) \\
+Treated mean (pre) & 40.01 & 48.28 & 19.60 & 16.94 & 2.18 & 9.41 \\
 [0.5em]
-Forest & -0.108*** & -0.018* & -0.040*** & -0.096*** & -0.013** & 0.002 \\
- & (0.020) & (0.009) & (0.007) & (0.014) & (0.004) & (0.003) \\
-Treated mean (pre) & 1.355 & 1.803 & 3.056 & 2.442 & 3.319 & 3.131 \\
+Forest & -11.57*** & -2.55** & -4.16*** & -21.34*** & -2.43** & -0.30 \\
+ & (2.02) & (0.82) & (0.69) & (3.87) & (0.80) & (0.33) \\
+Treated mean (pre) & 277.27 & 231.81 & 313.45 & 319.06 & 339.08 & 307.34 \\
 [0.5em]
-Burned area & 0.076* & 0.061 & 0.070** & 0.168*** & 0.195** & 0.042 \\
- & (0.031) & (0.037) & (0.026) & (0.020) & (0.068) & (0.028) \\
-Treated mean (pre) & 0.286 & 0.085 & 0.119 & 0.189 & 0.123 & 0.105 \\
+Burned area (MapBiomas) & 10.43*** & 3.49** & 6.03* & 12.86*** & 18.96** & 3.57 \\
+ & (3.02) & (1.26) & (2.39) & (1.78) & (6.36) & (2.41) \\
+Treated mean (pre) & 13.56 & 7.38 & 14.85 & 12.49 & 15.12 & 10.95 \\
 \midrule
-Treated & 10,861 & 5,065 & 6,613 & 28,832 & 22,133 & 24,180 \\
-Control & 2,288 & 2,441 & 9,193 & 10,595 & 5,719 & 14,695 \\
+Treated & 11,339 & 5,028 & 6,564 & 25,709 & 22,135 & 24,175 \\
+Control & 2,290 & 2,440 & 9,119 & 10,632 & 5,719 & 14,696 \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}[flushleft]
 \small
-\item \textit{Notes:} DR-DID ATT (Sant'Anna \& Zhao 2020; \texttt{did} package, Callaway \& Sant'Anna 2021) estimated separately for each tenure category. Dominant tenure = plurality (highest share $\geq$ 40\%). The trimming propensity score includes elevation, slope, 2014 forest share, log population, and pre-treatment mean precipitation and temperature. DR-DID nuisance models include elevation, slope, 2014 forest share, and log population. Symmetric PS trimming (Crump et al.\ 2009): within each tenure subset, controls with PS $<$ 0.01 and treated with PS $>$ 0.99 dropped; elevation $\leq$ 1800m for controls. Annual panel, 2015--2022. SE clustered at 20km super-grid level (bootstrap). $^{+}p<0.1$, $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$.
+\item \textit{Notes:} DR-DID ATT (Sant'Anna \& Zhao 2020; \texttt{did} package, Callaway \& Sant'Anna 2021) estimated separately for each tenure category. Dominant tenure = plurality (highest share $\geq$ 40\%). The trimming propensity score includes elevation, slope, 2014 forest share, log population, and pre-treatment mean precipitation and temperature. DR-DID nuisance models include elevation, slope, 2014 forest share, and log population. Symmetric PS trimming (Crump et al.\ 2009): within each tenure subset, controls with PS $<$ 0.01 and treated with PS $>$ 0.99 dropped; elevation $\leq$ 1800m for controls. Annual panel, 2015--2022. SE clustered at 20km super-grid level (bootstrap). $^{+}p<0.1$, $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$. All outcomes in hectares per 400 ha (2 km $\times$ 2 km) cell-year. Land cover from MapBiomas Collection 4; soy from Song et al.; burned area from MapBiomas Fire Collection 1 (30 m, all cover types, re-burns counted each year).
 \end{tablenotes}
 \end{table*}

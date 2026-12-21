@@ -1,0 +1,103 @@
+panel,tenure,tenure_label,outcome,label,att,se,n_treated,n_control,treated_mean_pre
+fire_season,private_large,Lg. private,n_fires,Total fires,0.158679807264488,0.0551663979796654,11339,2290,0.438260649087221
+fire_season,private_large,Lg. private,n_fires_grassland,Natural grass fires,0.0206629663871738,0.0168852559651928,11339,2290,0.0492547843725196
+fire_season,private_large,Lg. private,n_fires_other_natural,Forest/other veg. fires,0.0977898163158472,0.0432479008835365,11339,2290,0.295920054678543
+fire_season,private_large,Lg. private,n_fires_agricultural,Ag. land fires,0.0402270245614724,0.0200915207637018,11339,2290,0.0930858100361584
+fire_season,private_small,Sm. private,n_fires,Total fires,0.00400612008239338,0.0431542036705364,5028,2440,0.322991249005569
+fire_season,private_small,Sm. private,n_fires_grassland,Natural grass fires,0.0109655232591558,0.00460406941554434,5028,2440,0.0153266706443914
+fire_season,private_small,Sm. private,n_fires_other_natural,Forest/other veg. fires,0.0520950140483856,0.0263684480772653,5028,2440,0.184504276054097
+fire_season,private_small,Sm. private,n_fires_agricultural,Ag. land fires,-0.0590544172251479,0.0233039165989062,5028,2440,0.12316030230708
+fire_season,campesino,Communal,n_fires,Total fires,0.158022316349032,0.0365593789211057,6564,9119,0.373467017062767
+fire_season,campesino,Communal,n_fires_grassland,Natural grass fires,0.0217029154471806,0.00534846514377473,6564,9119,0.0263463589274832
+fire_season,campesino,Communal,n_fires_other_natural,Forest/other veg. fires,0.14103402425679,0.0302649630874881,6564,9119,0.245124923826935
+fire_season,campesino,Communal,n_fires_agricultural,Ag. land fires,-0.0047146233549333,0.0129235374383733,6564,9119,0.101995734308349
+fire_season,tierra_fiscal,Untitled public,n_fires,Total fires,0.28985617341009,0.0277169982957259,25709,10632,0.243800809055195
+fire_season,tierra_fiscal,Untitled public,n_fires_grassland,Natural grass fires,0.0380000792205017,0.00659970532570739,25709,10632,0.0371708351161072
+fire_season,tierra_fiscal,Untitled public,n_fires_other_natural,Forest/other veg. fires,0.222015129968517,0.024769102049569,25709,10632,0.166515130888016
+fire_season,tierra_fiscal,Untitled public,n_fires_agricultural,Ag. land fires,0.0298409642210756,0.00794738758125856,25709,10632,0.0401148430510716
+fire_season,indigenous,Indigenous,n_fires,Total fires,0.350694412939144,0.143004468343123,22135,5719,0.103780777049921
+fire_season,indigenous,Indigenous,n_fires_grassland,Natural grass fires,0.0753048534416423,0.0647515332312516,22135,5719,0.0365004517732098
+fire_season,indigenous,Indigenous,n_fires_other_natural,Forest/other veg. fires,0.272975977235736,0.0759480122577614,22135,5719,0.0618533995934041
+fire_season,indigenous,Indigenous,n_fires_agricultural,Ag. land fires,0.00241358226176741,0.0019221750965631,22135,5719,0.00542692568330698
+fire_season,protected,Protected,n_fires,Total fires,0.127365464132969,0.0271873565274756,24175,14696,0.111165977249224
+fire_season,protected,Protected,n_fires_grassland,Natural grass fires,0.00736025751404366,0.0114475708027626,24175,14696,0.0341028955532575
+fire_season,protected,Protected,n_fires_other_natural,Forest/other veg. fires,0.122643842551122,0.0198808511942309,24175,14696,0.065188728024819
+fire_season,protected,Protected,n_fires_agricultural,Ag. land fires,-0.00263863593219785,0.0024972561961031,24175,14696,0.0118743536711479
+annual,private_large,Lg. private,primary_loss_ha,Primary forest loss,-1.23700251870172,0.95372008547133,11339,2290,5.98058422368754
+annual,private_large,Lg. private,all_ag_ha,Agriculture (total),11.7439797164405,2.02959333929889,11339,2290,60.6022147481121
+annual,private_large,Lg. private,soy_area_ha,Soy area,2.41360171234433,0.566494677411769,11339,2290,1.5795530993372
+annual,private_large,Lg. private,pasture_ha,Pasture,7.91023573942503,1.93741145544988,11339,2290,40.0116765875324
+annual,private_large,Lg. private,forest_ha,Forest,-11.572347456277,2.02279134975756,11339,2290,277.267648554609
+annual,private_large,Lg. private,burned_mb_ha,Burned area (MapBiomas),10.4340924037908,3.0232863959597,11339,2290,13.5556774178256
+annual,private_large,Lg. private,fburn_ha,Forest burned,6.06191014832267,1.22799269300132,11339,2290,4.08892672365627
+annual,private_large,Lg. private,fburn_ag_h1_ha,"Burned forest to all ag., t+1",0.0555379193534962,0.296033008441655,11339,2290,0.785388157582499
+annual,private_large,Lg. private,fburn_soy_h1_ha,"Burned forest to soy, t+1",-0.0231647344054588,0.0466663050771152,11339,2290,0.0510668677103823
+annual,private_large,Lg. private,fburn_grazing_h1_ha,"Burned forest to grazing, t+1",0.0991120453073545,0.266568842254499,11339,2290,0.599678594846885
+annual,private_large,Lg. private,fburn_ag_h3_ha,"Burned forest to all ag., t+3",0.62650485174462,0.396409275671597,11339,2290,1.03258036170964
+annual,private_large,Lg. private,fburn_soy_h3_ha,"Burned forest to soy, t+3",-0.0604960425991777,0.0812709634528842,11339,2290,0.0908446482143126
+annual,private_large,Lg. private,fburn_grazing_h3_ha,"Burned forest to grazing, t+3",0.292030807944444,0.312974901347752,11339,2290,0.842943581647141
+annual,private_small,Sm. private,primary_loss_ha,Primary forest loss,0.0433461154199625,0.284910298999604,5028,2440,4.0083944567277
+annual,private_small,Sm. private,all_ag_ha,Agriculture (total),2.44200172507954,0.917491979404885,5028,2440,126.443007507166
+annual,private_small,Sm. private,soy_area_ha,Soy area,3.10005586781346,1.41194462262574,5028,2440,4.84353837307921
+annual,private_small,Sm. private,pasture_ha,Pasture,-2.51625774038525,1.69689902150953,5028,2440,48.2755914036624
+annual,private_small,Sm. private,forest_ha,Forest,-2.55383890963717,0.816939023855779,5028,2440,231.812419944469
+annual,private_small,Sm. private,burned_mb_ha,Burned area (MapBiomas),3.4888674852796,1.26078902298495,5028,2440,7.3764243178419
+annual,private_small,Sm. private,fburn_ha,Forest burned,2.09156135658069,0.560378356861391,5028,2440,1.87414611668705
+annual,private_small,Sm. private,fburn_ag_h1_ha,"Burned forest to all ag., t+1",0.0948660123407986,0.0876668788767661,5028,2440,0.417629421750143
+annual,private_small,Sm. private,fburn_soy_h1_ha,"Burned forest to soy, t+1",0.00866031794932018,0.00379028268343124,5028,2440,0.00331941719512304
+annual,private_small,Sm. private,fburn_grazing_h1_ha,"Burned forest to grazing, t+1",0.167984862669365,0.0665395514248963,5028,2440,0.246580470174796
+annual,private_small,Sm. private,fburn_ag_h3_ha,"Burned forest to all ag., t+3",0.226886147828967,0.120372900978623,5028,2440,0.515071838369752
+annual,private_small,Sm. private,fburn_soy_h3_ha,"Burned forest to soy, t+3",0.0152093947021315,0.00738019746072565,5028,2440,0.00452558611573703
+annual,private_small,Sm. private,fburn_grazing_h3_ha,"Burned forest to grazing, t+3",0.18873990365295,0.0799153199177107,5028,2440,0.33665888353674
+annual,campesino,Communal,primary_loss_ha,Primary forest loss,-0.686666955097245,0.520578728550377,6564,9119,3.51798711708285
+annual,campesino,Communal,all_ag_ha,Agriculture (total),3.77653940800043,0.667343927899929,6564,9119,43.0969700152909
+annual,campesino,Communal,soy_area_ha,Soy area,2.34383747722266,0.743692958238855,6564,9119,3.85992141542123
+annual,campesino,Communal,pasture_ha,Pasture,0.304018074881377,0.602638061646438,6564,9119,19.6026680921026
+annual,campesino,Communal,forest_ha,Forest,-4.16265935218023,0.694883487218809,6564,9119,313.445569555568
+annual,campesino,Communal,burned_mb_ha,Burned area (MapBiomas),6.03023002823904,2.39060926579642,6564,9119,14.8506025839986
+annual,campesino,Communal,fburn_ha,Forest burned,8.10197319569869,1.77165634613888,6564,9119,3.60671502019862
+annual,campesino,Communal,fburn_ag_h1_ha,"Burned forest to all ag., t+1",0.430028863486544,0.0955882528012347,6564,9119,0.612901387602197
+annual,campesino,Communal,fburn_soy_h1_ha,"Burned forest to soy, t+1",0.0259036704585298,0.0144443062738273,6564,9119,0.0144947911626468
+annual,campesino,Communal,fburn_grazing_h1_ha,"Burned forest to grazing, t+1",0.259983900868132,0.0928695717935608,6564,9119,0.425578196870675
+annual,campesino,Communal,fburn_ag_h3_ha,"Burned forest to all ag., t+3",0.754922379334425,0.156244198983759,6564,9119,0.788939147626401
+annual,campesino,Communal,fburn_soy_h3_ha,"Burned forest to soy, t+3",0.0342483851767912,0.0230034292350965,6564,9119,0.0358504920056274
+annual,campesino,Communal,fburn_grazing_h3_ha,"Burned forest to grazing, t+3",0.303036775579248,0.0943503703313888,6564,9119,0.637148874497387
+annual,tierra_fiscal,Untitled public,primary_loss_ha,Primary forest loss,5.05855716380446,1.0664436948302,25709,10632,2.11897838438616
+annual,tierra_fiscal,Untitled public,all_ag_ha,Agriculture (total),5.24783775062811,0.628125249317227,25709,10632,25.9490859305025
+annual,tierra_fiscal,Untitled public,soy_area_ha,Soy area,0.515965336851155,0.478872216917552,25709,10632,0.412577882368763
+annual,tierra_fiscal,Untitled public,pasture_ha,Pasture,2.43378221039387,0.25300339292633,25709,10632,16.9390054971083
+annual,tierra_fiscal,Untitled public,forest_ha,Forest,-21.3411143449422,3.86941865456169,25709,10632,319.062452239149
+annual,tierra_fiscal,Untitled public,burned_mb_ha,Burned area (MapBiomas),12.863440482195,1.77896418773549,25709,10632,12.4855721187568
+annual,tierra_fiscal,Untitled public,fburn_ha,Forest burned,9.24688228737085,1.15709889180017,25709,10632,3.07930780208895
+annual,tierra_fiscal,Untitled public,fburn_ag_h1_ha,"Burned forest to all ag., t+1",0.417050212507932,0.0797479002960458,25709,10632,0.299659948463879
+annual,tierra_fiscal,Untitled public,fburn_soy_h1_ha,"Burned forest to soy, t+1",0.0357510495128091,0.0235505520897461,25709,10632,0.0273782162331787
+annual,tierra_fiscal,Untitled public,fburn_grazing_h1_ha,"Burned forest to grazing, t+1",3.55438135062166,0.804488362489038,25709,10632,0.261858994926252
+annual,tierra_fiscal,Untitled public,fburn_ag_h3_ha,"Burned forest to all ag., t+3",0.733727610205488,0.112852524896004,25709,10632,0.420461962384528
+annual,tierra_fiscal,Untitled public,fburn_soy_h3_ha,"Burned forest to soy, t+3",0.0574790515071846,0.0363356622683741,25709,10632,0.0493715026306218
+annual,tierra_fiscal,Untitled public,fburn_grazing_h3_ha,"Burned forest to grazing, t+3",3.51156209956792,0.819705707392382,25709,10632,0.535860417837186
+annual,indigenous,Indigenous,primary_loss_ha,Primary forest loss,0.688532604419902,0.251384270960981,22135,5719,0.583440930921158
+annual,indigenous,Indigenous,all_ag_ha,Agriculture (total),0.825767888571261,0.261012256525793,22135,5719,4.36715592030236
+annual,indigenous,Indigenous,soy_area_ha,Soy area,0.0312576967148295,0.013966006978679,22135,5719,0.0484015159020052
+annual,indigenous,Indigenous,pasture_ha,Pasture,0.151843846742407,0.103971652936062,22135,5719,2.17793960404245
+annual,indigenous,Indigenous,forest_ha,Forest,-2.42588509476907,0.801553009106732,22135,5719,339.075511197364
+annual,indigenous,Indigenous,burned_mb_ha,Burned area (MapBiomas),18.9612049840007,6.3597023403547,22135,5719,15.1215884893128
+annual,indigenous,Indigenous,fburn_ha,Forest burned,6.3958969726476,1.02382769841499,22135,5719,1.18207841497748
+annual,indigenous,Indigenous,fburn_ag_h1_ha,"Burned forest to all ag., t+1",0.0609953317573129,0.0145838428000684,22135,5719,0.0218644406333904
+annual,indigenous,Indigenous,fburn_soy_h1_ha,"Burned forest to soy, t+1",0.000179405355127383,8.48916920858946e-05,22135,5719,7.27759810010011e-06
+annual,indigenous,Indigenous,fburn_grazing_h1_ha,"Burned forest to grazing, t+1",0.234265841875662,0.109678501623695,22135,5719,0.0704430288901238
+annual,indigenous,Indigenous,fburn_ag_h3_ha,"Burned forest to all ag., t+3",0.128436272856119,0.030450674998904,22135,5719,0.03079075746823
+annual,indigenous,Indigenous,fburn_soy_h3_ha,"Burned forest to soy, t+3",0.0003115749901304,0.000314196555486617,22135,5719,1.53892603918711e-05
+annual,indigenous,Indigenous,fburn_grazing_h3_ha,"Burned forest to grazing, t+3",0.129120521665645,0.221397229368134,22135,5719,0.232264155114599
+annual,protected,Protected,primary_loss_ha,Primary forest loss,-0.0682856133563363,0.0706771589172603,24175,14696,0.849712995898769
+annual,protected,Protected,all_ag_ha,Agriculture (total),0.769487404555084,0.205101848004615,24175,14696,13.1494218459206
+annual,protected,Protected,soy_area_ha,Soy area,0.204602513927294,0.0929331689954494,24175,14696,0.171244361121145
+annual,protected,Protected,pasture_ha,Pasture,0.582201243416708,0.15334828395617,24175,14696,9.40974412788903
+annual,protected,Protected,forest_ha,Forest,-0.302880118571954,0.331288877848173,24175,14696,307.341511956124
+annual,protected,Protected,burned_mb_ha,Burned area (MapBiomas),3.56840334072519,2.41148582396038,24175,14696,10.9500461016641
+annual,protected,Protected,fburn_ha,Forest burned,5.07581327321777,0.887471725047438,24175,14696,0.577659404922347
+annual,protected,Protected,fburn_ag_h1_ha,"Burned forest to all ag., t+1",0.0292882587632838,0.0129549051259706,24175,14696,0.0407297008990289
+annual,protected,Protected,fburn_soy_h1_ha,"Burned forest to soy, t+1",8.39096282398899e-05,8.46882631926601e-05,24175,14696,0.000146958016326291
+annual,protected,Protected,fburn_grazing_h1_ha,"Burned forest to grazing, t+1",0.0341023239634397,0.0189367846285346,24175,14696,0.0390153939391262
+annual,protected,Protected,fburn_ag_h3_ha,"Burned forest to all ag., t+3",0.0652175866034962,0.0263445502089224,24175,14696,0.0481659076286697
+annual,protected,Protected,fburn_soy_h3_ha,"Burned forest to soy, t+3",0.000108965875687088,0.000123134905243182,24175,14696,5.50073040832052e-05
+annual,protected,Protected,fburn_grazing_h3_ha,"Burned forest to grazing, t+3",0.0526553712323545,0.0332580080124655,24175,14696,0.0534118041368295

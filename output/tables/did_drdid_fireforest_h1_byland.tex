@@ -1,0 +1,30 @@
+\begin{table*}[t!]
+\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{DR-DID by Land Tenure: Cover of Burned Forest One Year After the Fire (Robustness)}
+\label{tab:did_drdid_fireforest_h1_byland}
+\begin{tabular}{lcccccc}
+\toprule
+ & Lg. private & Sm. private & Communal & Untitled public & Indigenous & Protected \\
+\midrule
+Burned forest to all ag., $t+1$ & 0.06 & 0.09 & 0.43*** & 0.42*** & 0.06*** & 0.03* \\
+ & (0.30) & (0.09) & (0.10) & (0.08) & (0.01) & (0.01) \\
+Treated mean (pre) & 0.79 & 0.42 & 0.61 & 0.30 & 0.02 & 0.04 \\
+[0.5em]
+Burned forest to soy, $t+1$ & -0.02 & 0.01* & 0.03$^{+}$ & 0.04 & 0.00* & 0.00 \\
+ & (0.05) & (0.00) & (0.01) & (0.02) & (0.00) & (0.00) \\
+Treated mean (pre) & 0.05 & 0.00 & 0.01 & 0.03 & 0.00 & 0.00 \\
+[0.5em]
+Burned forest to grazing, $t+1$ & 0.10 & 0.17* & 0.26** & 3.55*** & 0.23* & 0.03$^{+}$ \\
+ & (0.27) & (0.07) & (0.09) & (0.80) & (0.11) & (0.02) \\
+Treated mean (pre) & 0.60 & 0.25 & 0.43 & 0.26 & 0.07 & 0.04 \\
+\midrule
+Treated & 11,339 & 5,028 & 6,564 & 25,709 & 22,135 & 24,175 \\
+Control & 2,290 & 2,440 & 9,119 & 10,632 & 5,719 & 14,696 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]
+\small
+\item \textit{Notes:} DR-DID ATT (Sant'Anna \& Zhao 2020; \texttt{did} package, Callaway \& Sant'Anna 2021) estimated separately for each tenure category. Dominant tenure = plurality (highest share $\geq$ 40\%). The trimming propensity score includes elevation, slope, 2014 forest share, log population, and pre-treatment mean precipitation and temperature. DR-DID nuisance models include elevation, slope, 2014 forest share, and log population. Symmetric PS trimming (Crump et al.\ 2009): within each tenure subset, controls with PS $<$ 0.01 and treated with PS $>$ 0.99 dropped; elevation $\leq$ 1800m for controls. Annual panel, 2015--2022. SE clustered at 20km super-grid level (bootstrap). $^{+}p<0.1$, $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$. Outcomes are indexed by the fire year $t$: each row is the part of the forest burned in $t$ (area in hectares, of a 400 ha cell, that was forest in $t-1$ per MapBiomas LULC Collection 4, classes 3, 4, 6, and burned in $t$ per MapBiomas Fire Collection 1) whose cover in $t+1$ is all agriculture (pasture, soy, other cropland, mosaic), soy (Song et al.) or grazing land (pasture plus natural grassland/shrubland; pasture is also counted in all agriculture, natural grassland is not). Yearly cohorts: a pixel that burns in several years enters each year's outcome. Because the outcome in $t$ embeds cover in $t+1$, the window of the last pre-decree cohort (2018) ends after July 2019; the specification keeps anticipation $=0$ like all other outcomes. Cover is observed to 2025, so the horizon is complete for every year of the 2015--2022 panel.
+\end{tablenotes}
+\end{table*}

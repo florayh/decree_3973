@@ -7,23 +7,23 @@
 \toprule
  & DR-DID & Treated mean (pre) & $N$ \\
 \midrule
-Primary forest loss & 0.004* & 0.020 & 1,507,088 \\
- & (0.002) & & \\
+Primary forest loss & 1.25 & 1.90 & 1,507,424 \\
+ & (1.05) & & \\
 [0.5em]
-Agriculture (total) & 0.050*** & 0.418 & 1,507,088 \\
- & (0.010) & & \\
+Agriculture (total) & 4.86*** & 41.19 & 1,507,424 \\
+ & (0.97) & & \\
 [0.5em]
-Soy area & 0.016* & 0.031 & 1,507,088 \\
- & (0.007) & & \\
+Soy area & 1.60* & 2.74 & 1,507,424 \\
+ & (0.71) & & \\
 [0.5em]
-Pasture & 0.031** & 0.227 & 1,507,088 \\
- & (0.010) & & \\
+Pasture & 3.09*** & 23.09 & 1,507,424 \\
+ & (0.94) & & \\
 [0.5em]
-Forest & -0.037** & 2.671 & 1,507,088 \\
- & (0.012) & & \\
+Forest & -7.45$^{+}$ & 272.72 & 1,507,424 \\
+ & (3.82) & & \\
 [0.5em]
-Burned area & 0.044 & 0.160 & 1,507,088 \\
- & (0.035) & & \\
+Burned area (MapBiomas) & 4.38 & 18.70 & 1,507,424 \\
+ & (3.05) & & \\
 \midrule
 Covariates in OR/PS & Yes & & \\
 Sample & PS-trimmed & & \\
@@ -31,6 +31,6 @@ Sample & PS-trimmed & & \\
 \end{tabular}
 \begin{tablenotes}[flushleft]
 \small
-\item \textit{Notes:} DR-DID = Sant'Anna \& Zhao (2020) doubly robust estimator, implemented via the \texttt{did} package (Callaway \& Sant'Anna, 2021); ATT aggregated across post-treatment periods. The trimming propensity score includes elevation, slope, 2014 forest share, log population, and pre-treatment mean precipitation and temperature. The DR-DID propensity-score and outcome-regression models include elevation, slope, 2014 forest share, and log population. Sample: control grids with elevation $>$ 1800m dropped, then symmetric PS trimming (Crump et al.\ 2009): controls with PS $<$ 0.01 and treated with PS $>$ 0.99 dropped. Annual panel 2015--2022. SE clustered at municipality level (bootstrap). $^{+}p<0.1$, $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$.
+\item \textit{Notes:} DR-DID = Sant'Anna \& Zhao (2020) doubly robust estimator, implemented via the \texttt{did} package (Callaway \& Sant'Anna, 2021); ATT aggregated across post-treatment periods. The trimming propensity score includes elevation, slope, 2014 forest share, log population, and pre-treatment mean precipitation and temperature. The DR-DID propensity-score and outcome-regression models include elevation, slope, 2014 forest share, and log population. Sample: control grids with elevation $>$ 1800m dropped, then symmetric PS trimming (Crump et al.\ 2009): controls with PS $<$ 0.01 and treated with PS $>$ 0.99 dropped. Annual panel 2015--2022. SE clustered at municipality level (bootstrap). $^{+}p<0.1$, $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$. All outcomes in hectares per 400 ha (2 km $\times$ 2 km) cell-year. Land cover from MapBiomas Collection 4; soy from Song et al.; burned area from MapBiomas Fire Collection 1 (30 m, all cover types, re-burns counted each year).
 \end{tablenotes}
 \end{table}

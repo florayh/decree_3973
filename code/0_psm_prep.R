@@ -1,15 +1,16 @@
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-# Project: Bolivia Fires
-# Purpose: PSM matching for DID fire analysis. Computes pre-treatment grid
-#          characteristics, runs Propensity Score Matching to construct a
-#          comparable control group, and produces the pre-trends figure.
+# Replication package: Decree 3973 and fire in Bolivia
+# Purpose: Propensity score matching for the two-way fixed effects benchmark, and the
+#          pre-treatment trends figure.
 #
 # Inputs:
-#   - data/grid_month_panel_2km.rds
+#   data/grid_month_panel_2km.rds
 #
 # Outputs:
-#   - data/grid_psm_weights_2km.rds  (PSM match indicators + weights)
-#   - output/figures/did_pretrends_fire.pdf
+#   data/grid_psm_weights_2km.rds
+#   output/figures/did_pretrends_fire.pdf (SI Fig. S6)
+#
+# Run from the root of the replication package.
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 library(data.table)
@@ -25,7 +26,7 @@ data_root <- "data"
 message("=== Loading grid panel ===")
 dt <- readRDS(file.path(data_root, "grid_month_panel_2km.rds"))
 setDT(dt)
-message("Panel: ", format(nrow(dt), big.mark = ","), " rows x ", ncol(dt), " cols")
+message("Panel: ", format(nrow(dt), big.mark = ","), " rows × ", ncol(dt), " cols")
 message("Grids: ", uniqueN(dt$ID), " | Months: ", uniqueN(dt$year_month))
 
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -45,7 +46,7 @@ fire_chars <- pre[, .(
   mean_temp_pre      = mean(temperature_2m, na.rm = TRUE)
 ), by = ID]
 
-# Static covariates (time-invariant -- first observation per grid)
+# Static covariates (time-invariant — first observation per grid)
 static <- dt[, .(
   treated              = treated[1],
   elevation            = elevation[1],
@@ -68,7 +69,12 @@ static <- dt[, .(
 
 grid_chars <- merge(fire_chars, static, by = "ID")
 
-# Elevation filter already applied in bundled panel (controls <= 1800m).
+# Drop highland control grids (elevation > 1800m)
+# Treated grids are all lowland; this pre-filter dramatically improves balance
+n_before <- nrow(grid_chars)
+grid_chars <- grid_chars[treated == 1 | elevation <= 1800]
+message("Elevation filter: dropped ", n_before - nrow(grid_chars),
+        " control grids > 1800m (", nrow(grid_chars), " remain)")
 
 # Dominant tenure type (highest share among 6 analytical categories; exclude military)
 # Protected combines NPA and forest reserve coverage before classification.
@@ -93,7 +99,7 @@ grid_chars[, dominant_tenure := factor(dominant_tenure)]
 
 message("Treatment distribution:")
 print(table(Treated = grid_chars$treated))
-message("\nDominant tenure x treatment:")
+message("\nDominant tenure × treatment:")
 print(table(grid_chars$dominant_tenure, grid_chars$treated, dnn = c("Tenure", "Treated")))
 
 
@@ -140,8 +146,8 @@ message("  Dropped: ", nrow(grid_chars_complete) - nrow(psm_data))
 
 message("\n=== Pre-trend visualization ===")
 
-# Fire season subset (Jul-Oct, matching DR-DID sample); elevation filter pre-applied
-dt_lowland <- dt
+# Full lowland sample (elevation ≤ 1800m, fire season Jul-Oct, matching DR-DID)
+dt_lowland <- dt[treated == 1 | elevation <= 1800]
 dt_lowland_fire <- dt_lowland[month %in% 7:10 & year %in% 2015:2022]
 trends <- dt_lowland_fire[, .(mean_fires = mean(n_fires, na.rm = TRUE)),
                            by = .(year_month, year, month, treated)]
@@ -177,7 +183,6 @@ p_pretrends <- ggplot(trends, aes(x = seq_idx, y = mean_fires,
   theme_minimal(base_size = 11) +
   theme(legend.position = "bottom")
 
-dir.create(file.path("output", "figures"), recursive = TRUE, showWarnings = FALSE)
 ggsave(file.path("output", "figures", "did_pretrends_fire.pdf"),
        p_pretrends, width = 8, height = 4, device = cairo_pdf)
 message("Pre-trends figure exported: output/figures/did_pretrends_fire.pdf")
@@ -211,7 +216,7 @@ psm_out <- merge(
 )
 psm_out[is.na(psm_weight), psm_weight := 0]
 
-saveRDS(psm_out, file.path("data", "grid_psm_weights_2km.rds"))
+saveRDS(psm_out, file.path(data_root, "grid_psm_weights_2km.rds"))
 message("PSM weights saved: ", nrow(psm_out), " grids")
 message("  Matched (weight > 0): ", sum(psm_out$psm_weight > 0))
 message("  Unmatched (weight = 0): ", sum(psm_out$psm_weight == 0))

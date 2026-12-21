@@ -1,9 +1,14 @@
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-# Project: Bolivia Fires
-# Purpose: Shared data prep for DID fire/land-use analysis scripts.
-#          Loads grid-month panel, merges PSM weights, creates derived variables,
-#          builds fire-season and annual subsets, and defines common outcome
-#          vectors and helper functions. Sourced by scripts 2, 4, and 5.
+# Replication package: Decree 3973 and fire in Bolivia
+# Purpose: Shared setup sourced by the estimation scripts. Loads the panel for
+#          2015-2022, builds the fire-season and annual panels, and defines the
+#          outcome lists, labels and helpers. Do not run directly.
+#
+# Inputs:
+#   data/grid_month_panel_2km.rds
+#   data/grid_psm_weights_2km.rds
+#
+# Run from the root of the replication package.
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 library(data.table)
@@ -18,9 +23,14 @@ library(tidyverse)
 data_root <- "data"
 tab_dir   <- file.path("output", "tables")
 fig_dir   <- file.path("output", "figures")
+# DR-DID ATT/SE estimates (small CSVs written by scripts 3 and 4, read by
+# 8_drdid_coefplots.R so the combined coefficient plot can be redrawn without
+# re-running the estimations)
+estimates_dir <- file.path("output", "estimates")
 
 dir.create(tab_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(estimates_dir, recursive = TRUE, showWarnings = FALSE)
 
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 # 2. Load and prepare panel -----
@@ -30,6 +40,8 @@ message("=== Loading data ===")
 dt <- readRDS(file.path(data_root, "grid_month_panel_2km.rds"))
 setDT(dt)
 
+# Restrict to years up to 2022
+dt <- dt[year <= 2022]
 
 # Merge PSM weights
 psm <- readRDS(file.path(data_root, "grid_psm_weights_2km.rds"))
@@ -65,16 +77,31 @@ message("Fire-season panel: ", format(nrow(dt_fire), big.mark = ","),
 
 build_annual_panel <- function(dt_input) {
   dt_yr <- dt_input[, .(
-    # Land use (annual -- take first month)
-    defor_area           = defor_area[1],
-    primary_loss_km2     = primary_loss_km2[1],
-    secondary_loss_km2   = secondary_loss_km2[1],
-    secondary_growth_km2 = secondary_growth_km2[1],
-    all_ag_sum           = all_ag_sum[1],
-    soy_area_km          = soy_area_km[1],
-    pasture              = pasture[1],
-    forest               = forest[1],
-    burned_area_km2       = burned_area_km2[1],
+    # Land use (annual -- take first month). All areas in hectares
+    defor_area_ha        = defor_area_ha[1],
+    primary_loss_ha      = primary_loss_ha[1],
+    secondary_loss_ha    = secondary_loss_ha[1],
+    secondary_growth_ha  = secondary_growth_ha[1],
+    all_ag_ha            = all_ag_ha[1],
+    soy_area_ha          = soy_area_ha[1],
+    pasture_ha           = pasture_ha[1],
+    forest_ha            = forest_ha[1],
+    burned_area_ha       = burned_area_ha[1],
+    # MapBiomas Fire yearly cohorts (annual; 1_merge_grid_level.R step 5b)
+    burned_mb_ha         = burned_mb_ha[1],
+    fburn_ha             = fburn_ha[1],
+    fburn_ag_h1_ha       = fburn_ag_h1_ha[1],
+    fburn_soy_h1_ha      = fburn_soy_h1_ha[1],
+    fburn_pasture_h1_ha  = fburn_pasture_h1_ha[1],
+    fburn_grass_h1_ha    = fburn_grass_h1_ha[1],
+    fburn_ag_h3_ha       = fburn_ag_h3_ha[1],
+    fburn_soy_h3_ha      = fburn_soy_h3_ha[1],
+    fburn_pasture_h3_ha  = fburn_pasture_h3_ha[1],
+    fburn_grass_h3_ha    = fburn_grass_h3_ha[1],
+    # Grazing = pasture + natural grassland/shrubland (the two classes never
+    # overlap, so the sum is exact).
+    fburn_grazing_h1_ha  = fburn_pasture_h1_ha[1] + fburn_grass_h1_ha[1],
+    fburn_grazing_h3_ha  = fburn_pasture_h3_ha[1] + fburn_grass_h3_ha[1],
     # Climate (annual mean)
     temperature_2m   = mean(temperature_2m, na.rm = TRUE),
     chirps_precip_mm = mean(chirps_precip_mm, na.rm = TRUE),
@@ -116,11 +143,65 @@ fire_labels   <- c("Total fires",
                    "Natural grass fires", "Forest/other veg. fires",
                    "Ag. land fires")
 
-lu_outcomes <- c("primary_loss_km2", "all_ag_sum", "soy_area_km",
-                 "pasture", "forest", "burned_area_km2")
+# Land use: stock outcomes (MapBiomas Col 4, Song soy; burned area from
+# MapBiomas Fire Col 1) and yearly fire-cohort outcomes (fburn_*:
+# forest in t-1 burned in t, and that area by cover at t+1 / t+3; LULC Col 4).
+# Grazing = pasture plus natural grass/shrub. All in hectares per 400 ha cell-year.
+lu_outcomes <- c("primary_loss_ha", "all_ag_ha", "soy_area_ha",
+                 "pasture_ha", "forest_ha", "burned_mb_ha",
+                 "fburn_ha",
+                 "fburn_ag_h1_ha", "fburn_soy_h1_ha", "fburn_grazing_h1_ha",
+                 "fburn_ag_h3_ha", "fburn_soy_h3_ha", "fburn_grazing_h3_ha")
 lu_labels   <- c("Primary forest loss",
                  "Agriculture (total)", "Soy area",
-                 "Pasture", "Forest", "Burned area")
+                 "Pasture", "Forest", "Burned area (MapBiomas)",
+                 "Forest burned",
+                 "Burned forest to all ag., $t+1$", "Burned forest to soy, $t+1$",
+                 "Burned forest to grazing, $t+1$",
+                 "Burned forest to all ag., $t+3$", "Burned forest to soy, $t+3$",
+                 "Burned forest to grazing, $t+3$")
+stopifnot(length(lu_outcomes) == length(lu_labels))
+# Plain (math-free) labels for ggplot strips and axes
+lu_labels_plain <- setNames(gsub("\\$", "", lu_labels), lu_outcomes)
+
+# Outcome index vectors shared by scripts 3, 4, 5: stock
+# outcomes; all fire-cohort outcomes; the main cohort table (forest burned +
+# the t+3 outcomes); the t+1 robustness table.
+ff_outcomes <- grep("^fburn_", lu_outcomes, value = TRUE)
+stock_idx   <- which(!lu_outcomes %in% ff_outcomes)
+ff_main_idx <- which(lu_outcomes == "fburn_ha" | grepl("^fburn_.*_h3_", lu_outcomes))
+ff_h1_idx   <- which(grepl("^fburn_.*_h1_", lu_outcomes))
+stopifnot(length(stock_idx) == 6, length(ff_outcomes) == 7,
+          length(ff_main_idx) == 4, length(ff_h1_idx) == 3,
+          !anyDuplicated(c(stock_idx, ff_main_idx, ff_h1_idx)),
+          length(c(stock_idx, ff_main_idx, ff_h1_idx)) == length(lu_outcomes))
+
+# Table notes shared by the land-use tables of scripts 3, 4, 5
+notes_stock <- "All outcomes in hectares per 400 ha (2 km $\\times$ 2 km) cell-year. Land cover from MapBiomas Collection 4; soy from Song et al.; burned area from MapBiomas Fire Collection 1 (30 m, all cover types, re-burns counted each year)."
+ff_notes <- function(h) {
+  stopifnot(h %in% c(1, 3))
+  caveat <- if (h == 1) {
+    "the window of the last pre-decree cohort (2018) ends after July 2019"
+  } else {
+    "the windows of the last three pre-decree cohorts (2016--2018) end after July 2019"
+  }
+  cover_def <- "all agriculture (pasture, soy, other cropland, mosaic), soy (Song et al.) or grazing land (pasture plus natural grassland/shrubland; pasture is also counted in all agriculture, natural grassland is not)."
+  first <- if (h == 3) {
+    # main table: a Forest burned row plus the three t+3 rows
+    paste("Outcomes are indexed by the fire year $t$: Forest burned = area (hectares, of a 400 ha cell) that was forest in $t-1$ (MapBiomas LULC Collection 4, classes 3, 4, 6) and burned in $t$ (MapBiomas Fire Collection 1);",
+          "the other rows are the part of that area whose cover in $t+3$ is", cover_def)
+  } else {
+    # robustness table: the three t+1 rows only
+    paste("Outcomes are indexed by the fire year $t$: each row is the part of the forest burned in $t$ (area in hectares, of a 400 ha cell, that was forest in $t-1$ per MapBiomas LULC Collection 4, classes 3, 4, 6, and burned in $t$ per MapBiomas Fire Collection 1) whose cover in $t+1$ is", cover_def)
+  }
+  paste(
+    first,
+    "Yearly cohorts: a pixel that burns in several years enters each year's outcome.",
+    sprintf("Because the outcome in $t$ embeds cover in $t+%d$, %s; the specification keeps anticipation $=0$ like all other outcomes.", h, caveat),
+    "Cover is observed to 2025, so the horizon is complete for every year of the 2015--2022 panel.")
+}
+notes_ff_main <- ff_notes(3)
+notes_ff_h1   <- ff_notes(1)
 
 # Climate control formula fragment
 climate_controls <- "temperature_2m + chirps_precip_mm + wind_speed_10m"
@@ -214,7 +295,7 @@ extract_drdid_es <- function(agg_obj) {
   )
 }
 
-# Significance stars (p-value -> LaTeX star notation)
+# Significance stars (p-value → LaTeX star notation)
 add_stars <- function(p_val) {
   if (is.na(p_val)) return("")
   if (p_val < 0.001) return("***")
