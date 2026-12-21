@@ -1,0 +1,34 @@
+\begin{table}[htbp]
+\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{DR-DID by Land Tenure: Forest Burned and Its Cover Three Years After the Fire (Beni Treated Only)}
+\label{tab:did_drdid_fireforest_bydept_beni}
+\begin{tabular}{lcccccc}
+\toprule
+ & Lg. private & Sm. private & Communal & Untitled public & Indigenous & Protected \\
+\midrule
+Forest burned & 1.46*** & 0.35 & 0.95** & 0.75*** & 0.50 & 0.53 \\
+ & (0.41) & (0.65) & (0.34) & (0.17) & (0.46) & (0.39) \\
+Treated mean (pre) & 0.83 & 1.25 & 1.29 & 0.79 & 0.49 & 0.68 \\
+[0.5em]
+Burned forest to all ag., $t+3$ & -0.03 & -0.10 & 0.06 & 0.08** & 0.04* & 0.00 \\
+ & (0.10) & (0.23) & (0.06) & (0.03) & (0.02) & (0.01) \\
+Treated mean (pre) & 0.12 & 0.70 & 0.51 & 0.12 & 0.02 & 0.04 \\
+[0.5em]
+Burned forest to soy, $t+3$ & 0.00 & 0.00 & 0.00 & -0.00 & 0.00 & 0.00 \\
+ & (0.00) & (0.00) & (0.00) & (0.00) & (NA) & (0.00) \\
+Treated mean (pre) & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+[0.5em]
+Burned forest to grazing, $t+3$ & 0.03 & -0.06 & 0.01 & 0.11* & 0.14 & 0.03 \\
+ & (0.11) & (0.19) & (0.07) & (0.05) & (0.11) & (0.04) \\
+Treated mean (pre) & 0.13 & 0.62 & 0.50 & 0.17 & 0.05 & 0.06 \\
+\midrule
+Treated & 2,598 & 746 & 3,659 & 10,034 & 10,297 & 7,118 \\
+Control & 514 & 813 & 7,671 & 8,690 & 4,227 & 13,018 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]
+\small
+\item \textit{Notes:} DR-DID ATT (Sant'Anna \& Zhao 2020; \texttt{did} package, Callaway \& Sant'Anna 2021) estimated separately for each tenure category. Treated grids restricted to Beni department; controls pool all non-treated departments. Dominant tenure = plurality (highest share $\geq$ 40\%); protected share is the capped sum of NPA and forest reserve coverage. Propensity score trimming and DR-DID nuisance models both include elevation, slope, 2014 forest share, and log population. Symmetric PS trimming (Crump et al.\ 2009): within each tenure subset, controls with PS $<$ 0.01 and treated with PS $>$ 0.99 dropped, and any cell with PS $\geq$ 0.999 (the estimator's overlap cutoff); the score is refitted and the rule repeated until no cell is dropped; elevation $\leq$ 1800m for controls. Annual panel, 2015--2022. SE clustered at 20km super-grid level (bootstrap). $^{+}p<0.1$, $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$. Outcomes are indexed by the fire year $t$: Forest burned = area (hectares, of a 400 ha cell) that was forest in $t-1$ (MapBiomas LULC Collection 4, classes 3, 4, 6) and burned in $t$ (MapBiomas Fire Collection 1); the other rows are the part of that area whose cover in $t+3$ is all agriculture (pasture, soy, other cropland, mosaic), soy (Song et al.) or grazing land (pasture plus natural grassland/shrubland; pasture is also counted in all agriculture, natural grassland is not). Yearly cohorts: a pixel that burns in several years enters each year's outcome. Because the outcome in $t$ embeds cover in $t+3$, the windows of the last three pre-decree cohorts (2016--2018) end after July 2019; the specification keeps anticipation $=0$ like all other outcomes. Cover is observed to 2025, so the horizon is complete for every year of the 2015--2022 panel.
+\end{tablenotes}
+\end{table}

@@ -1,0 +1,26 @@
+\begin{table}[htbp]
+\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Fire-Season VIIRS Detections by Year under Three Counting Methods}
+\label{tab:did_fire_counts_by_method}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{Treated departments} & \multicolumn{3}{c}{Control departments} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Year & Suomi NPP only & All satellites & One per cell per day & Suomi NPP only & All satellites & One per cell per day \\
+\midrule
+2015 & 93,865 & 93,865 & 85,929 & 13,113 & 13,113 & 12,421 \\
+2016 & 171,351 & 171,351 & 153,466 & 26,299 & 26,299 & 24,321 \\
+2017 & 150,172 & 150,172 & 133,764 & 18,349 & 18,349 & 17,186 \\
+2018 & 127,373 & 127,373 & 114,323 & 14,185 & 14,185 & 13,306 \\
+2019 & 301,516 & 301,516 & 266,019 & 24,118 & 24,118 & 22,610 \\
+2020 & 186,601 & 378,846 & 287,348 & 34,115 & 68,098 & 56,967 \\
+2021 & 232,910 & 459,079 & 341,750 & 20,498 & 40,891 & 34,434 \\
+2022 & 183,009 & 372,570 & 279,119 & 19,863 & 40,815 & 34,604 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]
+\small
+\item \textit{Notes:} VIIRS 375 m active fire detections on vegetated land in July--October, summed over all 2 km grid cells of the treated (Santa Cruz, Beni) and control departments. Suomi NPP only: detections from the one satellite observed in every year (the main specification). All satellites: Suomi NPP, plus NOAA-20 from 4 December 2019. One per cell per day: detections from all satellites collapsed to at most one per 375 m cell per calendar date (UTC).
+\end{tablenotes}
+\end{table}

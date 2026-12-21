@@ -1,0 +1,42 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Doubly Robust DID on Fire Outcomes under Three Counting Methods (PS-Trimmed, Fire Season)}
+\label{tab:did_drdid_fire_method_comparison}
+\begin{tabular}{lccc}
+\toprule
+ & Suomi NPP only & All satellites & One per cell per day \\
+\midrule
+\textit{Total fires} & & & \\
+\quad DR-DID ATT & 0.190*** & 0.348*** & 0.252*** \\
+ & (0.049) & (0.073) & (0.055) \\
+\quad Treated mean (pre) & 0.234 & 0.234 & 0.211 \\
+\quad ATT / pre-mean & 81\% & 149\% & 120\% \\
+[0.5em]
+\textit{Natural grass fires} & & & \\
+\quad DR-DID ATT & 0.015 & 0.018 & 0.013 \\
+ & (0.013) & (0.022) & (0.017) \\
+\quad Treated mean (pre) & 0.043 & 0.043 & 0.040 \\
+\quad ATT / pre-mean & 34\% & 40\% & 33\% \\
+[0.5em]
+\textit{Forest/other veg. fires} & & & \\
+\quad DR-DID ATT & 0.157*** & 0.280*** & 0.207*** \\
+ & (0.042) & (0.065) & (0.048) \\
+\quad Treated mean (pre) & 0.145 & 0.145 & 0.129 \\
+\quad ATT / pre-mean & 108\% & 194\% & 160\% \\
+[0.5em]
+\textit{Ag. land fires} & & & \\
+\quad DR-DID ATT & 0.018** & 0.051*** & 0.032*** \\
+ & (0.007) & (0.012) & (0.010) \\
+\quad Treated mean (pre) & 0.047 & 0.047 & 0.042 \\
+\quad ATT / pre-mean & 40\% & 109\% & 77\% \\
+\midrule
+Treated grid cells & 137,403 & 137,403 & 137,403 \\
+Control grid cells & 51,025 & 51,025 & 51,025 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]
+\small
+\item \textit{Notes:} DR-DID = Sant'Anna \& Zhao (2020) doubly robust estimator, implemented via the \texttt{did} package (Callaway \& Sant'Anna, 2021); ATT aggregated across post-treatment periods. Outcomes are monthly detections per 2 km grid cell. Sample and specification as in the main DR-DID fire table: control grids above 1800m dropped, symmetric PS trimming at 0.01, fire season months (Jul--Oct), 2015--2022, SE clustered at municipality level (bootstrap). $^{+}p<0.1$, $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$. Suomi NPP only: the main specification, with counts from Suomi NPP detections. All satellites: Suomi NPP pooled with NOAA-20 from 4 December 2019. One per cell per day: detections from all satellites collapsed to at most one per 375 m cell per calendar date (UTC). The three columns use the same grid cells; only the fire counts differ. ATT / pre-mean is the ATT as a percent of the treated pre-decree mean of the same count.
+\end{tablenotes}
+\end{table}

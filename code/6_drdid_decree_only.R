@@ -1,26 +1,16 @@
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-# Project: Bolivia Fires
-# Purpose: DR-DID robustness tables restricted to the decree period only
-#          (2015-2020). The main DR-DID results (scripts 3 and 4) use panels
-#          through 2022, so the aggregated ATT pools over both the decree period
-#          and the post-rescission period. This script isolates just the decree
-#          period (Jul 2019 - Sep 2020; SD 3973 revoked 16 Sep 2020).
-#          Full 2020 fire season (Jul-Oct) included because the decree was active
-#          for ~85% of Jul-Sep 2020, and October fires largely continue clearing
-#          started earlier. For annual land use, MapBiomas captures the full year
-#          and decisions were made while the decree was active.
+# Replication package: Decree 3973 and fire in Bolivia
+# Purpose: Doubly robust difference-in-differences restricted to the period in which
+#          the decree was in force (2015-2020), pooled and by land tenure.
 #
 # Inputs:
-#   - data/grid_month_panel_2km.rds (via 1_shared_prep.R)
+#   via code/1_shared_prep.R
 #
 # Outputs:
-#   Tables (output/tables/):
-#     - did_drdid_fire_decree.tex
-#     - did_drdid_landuse_decree.tex
-#     - did_drdid_fire_byland_decree.tex
-#     - did_drdid_landuse_byland_decree.tex
+#   output/tables/did_drdid_fire_decree.tex (SI Table S12), did_drdid_landuse_decree.tex (S13),
+#     did_drdid_fire_byland_decree.tex (S14), did_drdid_landuse_byland_decree.tex (S15)
 #
-# RUNTIME NOTE: Expect several hours due to bootstrap SEs.
+# Run from the root of the replication package.
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 source("code/1_shared_prep.R")
@@ -28,14 +18,24 @@ library(did)
 
 set.seed(20260625)
 
+# Decree-period robustness keeps the six stock land-use outcomes only; the
+# yearly fire-cohort outcomes (fburn_*) are not part of this check. The local
+# override shadows the shared vectors for this script only.
+lu_outcomes <- lu_outcomes[stock_idx]
+lu_labels   <- lu_labels[stock_idx]
+stopifnot(length(lu_outcomes) == 6, !any(grepl("^fburn_", lu_outcomes)))
+
 message("Full panel: ", format(nrow(dt), big.mark = ","), " rows")
 
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 # 1. Elevation filter + pre-treatment climate means -----
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-message("\n=== Pre-treatment climate means ===")
-# Elevation filter already applied in bundled panel (controls <= 1800m).
+message("\n=== Elevation filter + pre-treatment climate means ===")
+
+# Elevation filter: keep all treated, drop controls > 1800m
+dt <- dt[treated == 1 | elevation <= 1800]
+message("After elevation filter: ", uniqueN(dt$ID), " grids")
 
 # Pre-treatment climate means (for PS trimming within tenure subsets)
 grid_covs <- dt[event_time < 0, .(
@@ -241,6 +241,7 @@ decree_note_lu <- paste0(
   "2021); ATT aggregated across post-treatment periods. ",
   "SD~3973 decree period only: panel truncated at 2020. ",
   "Annual panel 2015--2020. ",
+  "All outcomes in hectares per 400 ha (2 km $\\times$ 2 km) cell-year. ",
   "Full 2020 included (decree active for $\\sim$85\\% of Jul--Sep 2020; ",
   "revoked 16 Sep 2020 by SD~4389; MapBiomas captures full year). ",
   "DR-DID nuisance models include elevation, slope, 2014 forest share, and log population. ",
@@ -324,13 +325,13 @@ for (i in seq_along(lu_outcomes)) {
     dr_att <- lu_agg_grp[[y]]$overall.att
     dr_se  <- lu_agg_grp[[y]]$overall.se
     dr_p <- 2 * pnorm(-abs(dr_att / dr_se))
-    dr_cell <- paste0(sprintf("%.3f", dr_att), add_stars(dr_p))
-    dr_se_cell <- paste0("(", sprintf("%.3f", dr_se), ")")
+    dr_cell <- paste0(sprintf("%.2f", dr_att), add_stars(dr_p))      # ha: 2 decimals
+    dr_se_cell <- paste0("(", sprintf("%.2f", dr_se), ")")
   } else {
     dr_cell <- "---"; dr_se_cell <- ""
   }
 
-  treat_mean <- sprintf("%.3f",
+  treat_mean <- sprintf("%.2f",
     mean(dt_year[treated == 1 & year < 2019][[y]], na.rm = TRUE))
   n_obs <- nrow(dt_year)
 
@@ -399,6 +400,14 @@ fire_n_treated <- setNames(rep(NA_integer_, length(tenure_cats)), tenure_cats)
 fire_n_control <- setNames(rep(NA_integer_, length(tenure_cats)), tenure_cats)
 lu_n_treated   <- setNames(rep(NA_integer_, length(tenure_cats)), tenure_cats)
 lu_n_control   <- setNames(rep(NA_integer_, length(tenure_cats)), tenure_cats)
+# Treated pre-treatment means on the trimmed, balanced analysis samples
+# (filled inside the loop)
+fire_treat_means <- matrix(NA_real_, nrow = length(fire_outcomes),
+                           ncol = length(tenure_cats),
+                           dimnames = list(fire_outcomes, tenure_cats))
+lu_treat_means <- matrix(NA_real_, nrow = length(lu_outcomes),
+                         ncol = length(tenure_cats),
+                         dimnames = list(lu_outcomes, tenure_cats))
 
 for (tenure in tenure_cats) {
   message("\n", strrep("=", 70))
@@ -410,7 +419,7 @@ for (tenure in tenure_cats) {
   n_control <- uniqueN(dt_sub$ID[dt_sub$treated == 0])
   message("Grids: ", n_treated, " treated, ", n_control, " control")
 
-  # Within-subsample PS trimming [0.01, 0.99] (same as script 4)
+  # Within-subsample PS trimming [0.01, 0.99] (same as 4_drdid_byland.R)
   grid_sub <- dt_sub[, .(
     treated = treated[1], elevation = elevation[1], slope = slope[1],
     pct_forest2014 = pct_forest2014[1], log_pop = log1p(population[1]),
@@ -428,13 +437,13 @@ for (tenure in tenure_cats) {
     n_treated <- uniqueN(dt_sub$ID[dt_sub$treated == 1])
     n_control <- uniqueN(dt_sub$ID[dt_sub$treated == 0])
     message("  Within-subsample PS trimming: dropped ", length(drop_sub),
-            " grids -> ", n_treated, " treated, ", n_control, " control")
+            " grids → ", n_treated, " treated, ", n_control, " control")
   }
   rm(grid_sub, ps_sub, drop_sub)
 
   # Check minimum sample
   if (n_treated < MIN_GRIDS || n_control < MIN_GRIDS) {
-    message("  WARNING: Skipping -- insufficient grids (need >= ", MIN_GRIDS,
+    message("  WARNING: Skipping — insufficient grids (need >= ", MIN_GRIDS,
             " treated AND control)")
     all_fire_atts[[tenure]] <- data.table(
       tenure = tenure, outcome = fire_outcomes, att = NA_real_, se = NA_real_
@@ -475,6 +484,10 @@ for (tenure in tenure_cats) {
 
   fire_n_treated[tenure] <- uniqueN(dt_fire_sub$ID[dt_fire_sub$treated == 1])
   fire_n_control[tenure] <- uniqueN(dt_fire_sub$ID[dt_fire_sub$treated == 0])
+  # Treated pre-decree mean on this trimmed, balanced fire panel
+  # (fire-season months, years <= 2018 = the main script's event_time < 0)
+  fire_treat_means[, tenure] <- sapply(fire_outcomes, function(y)
+    mean(dt_fire_sub[treated == 1 & year <= 2018][[y]], na.rm = TRUE))
 
   #--- Annual land use panel (2015-2020) ---
   message("  Building annual land use panel (2015-2020)...")
@@ -491,6 +504,9 @@ for (tenure in tenure_cats) {
 
   lu_n_treated[tenure] <- uniqueN(dt_year_sub$ID[dt_year_sub$treated == 1])
   lu_n_control[tenure] <- uniqueN(dt_year_sub$ID[dt_year_sub$treated == 0])
+  # Treated pre-decree mean on this trimmed annual panel
+  lu_treat_means[, tenure] <- sapply(lu_outcomes, function(y)
+    mean(dt_year_sub[treated == 1 & year < 2019][[y]], na.rm = TRUE))
 
   #--- DR-DID: Fire outcomes ---
   message("\n  DR-DID: Fire outcomes")
@@ -584,8 +600,10 @@ lu_atts   <- rbindlist(all_lu_atts)
 
 build_byland_tex <- function(atts_dt, outcome_vec, label_vec, caption, label_tag,
                              filename, panel_type, treated_means = NULL,
-                             n_treated_vec = NULL, n_control_vec = NULL) {
+                             n_treated_vec = NULL, n_control_vec = NULL,
+                             digits = 3, notes_extra = "") {
   n_tenures <- length(tenure_cats)
+  fmt <- paste0("%.", digits, "f")
 
   col_header <- paste(paste0("& ", tenure_labels_ten[tenure_cats]), collapse = " ")
   tex <- c(
@@ -614,12 +632,12 @@ build_byland_tex <- function(atts_dt, outcome_vec, label_vec, caption, label_tag
         se_cells[j] <- ""
       } else {
         p_val <- 2 * pnorm(-abs(row$att / row$se))
-        cells[j] <- paste0(sprintf("%.3f", row$att), add_stars(p_val))
-        se_cells[j] <- paste0("(", sprintf("%.3f", row$se), ")")
+        cells[j] <- paste0(sprintf(fmt, row$att), add_stars(p_val))
+        se_cells[j] <- paste0("(", sprintf(fmt, row$se), ")")
       }
       if (!is.null(treated_means) && y %in% rownames(treated_means) &&
           t %in% colnames(treated_means)) {
-        cm_cells[j] <- sprintf("%.3f", treated_means[y, t])
+        cm_cells[j] <- sprintf(fmt, treated_means[y, t])
       } else {
         cm_cells[j] <- ""
       }
@@ -645,6 +663,7 @@ build_byland_tex <- function(atts_dt, outcome_vec, label_vec, caption, label_tag
     "controls with PS $<$ 0.01 and treated with PS $>$ 0.99 dropped; ",
     "elevation $\\leq$ 1800m for controls. ",
     panel_type, ". ",
+    notes_extra,
     "SE clustered at 20km super-grid level (bootstrap). ",
     "$^{+}p<0.1$, $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$."
   )
@@ -680,32 +699,6 @@ build_byland_tex <- function(atts_dt, outcome_vec, label_vec, caption, label_tag
   message("Exported: ", file.path(tab_dir, filename))
 }
 
-# Compute treated pre-treatment means per tenure x outcome
-fire_treat_means <- matrix(NA_real_, nrow = length(fire_outcomes),
-                           ncol = length(tenure_cats),
-                           dimnames = list(fire_outcomes, tenure_cats))
-lu_treat_means <- matrix(NA_real_, nrow = length(lu_outcomes),
-                         ncol = length(tenure_cats),
-                         dimnames = list(lu_outcomes, tenure_cats))
-
-for (tenure in tenure_cats) {
-  dt_sub <- dt_ten[dominant_tenure == tenure]
-  # Fire: treated grids, pre-treatment, fire season
-  dt_fire_pre <- dt_sub[treated == 1 & month %in% 7:10 & year %in% 2015:2018]
-  for (y in fire_outcomes) {
-    if (nrow(dt_fire_pre) > 0) {
-      fire_treat_means[y, tenure] <- mean(dt_fire_pre[[y]], na.rm = TRUE)
-    }
-  }
-  # Land use: treated grids, pre-treatment (annual, year < 2019)
-  dt_lu_pre <- build_annual_panel(dt_sub[treated == 1 & year %in% 2015:2018])
-  for (y in lu_outcomes) {
-    if (nrow(dt_lu_pre) > 0) {
-      lu_treat_means[y, tenure] <- mean(dt_lu_pre[[y]], na.rm = TRUE)
-    }
-  }
-}
-
 build_byland_tex(
   fire_atts, fire_outcomes, fire_labels,
   caption = "DR-DID by Land Tenure: Fire Outcomes (Decree Period Only)",
@@ -725,7 +718,9 @@ build_byland_tex(
   panel_type = "Annual panel, 2015--2020",
   treated_means = lu_treat_means,
   n_treated_vec = lu_n_treated,
-  n_control_vec = lu_n_control
+  n_control_vec = lu_n_control,
+  digits = 2,            # hectares
+  notes_extra = "All outcomes in hectares per 400 ha (2 km $\\times$ 2 km) cell-year. "
 )
 
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -768,4 +763,4 @@ for (t in tenure_cats) {
           n_est_lu, "/", length(lu_outcomes), " land use outcomes estimated")
 }
 
-message("\n=== Script 6 (drdid_decree_only) complete ===")
+message("\n=== Script 6_drdid_decree_only.R complete ===")

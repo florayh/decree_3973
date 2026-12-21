@@ -1,24 +1,24 @@
 
 \begin{table}[htbp]
-   \caption{\label{tab:did_fire_n_fires} TWFE: Total fires}
+   \caption{\label{tab:did_fire_n_fires} TWFE: Total Fire Count}
    \bigskip
    \centering
    \small
    \begin{tabular}{lcccc}
       \toprule
        & \multicolumn{4}{c}{n\_fires}\\
-                             & (1)           & (2)           & (3)           & (4)\\  
+                             & (1)           & (2)          & (3)          & (4)\\  
       \midrule 
-      Treated $\times$ Post  & 0.368$^{***}$ & 0.324$^{***}$ & 0.166$^{***}$ & 0.160$^{***}$\\   
-                             & (0.074)       & (0.061)       & (0.045)       & (0.044)\\   
-      Treated mean (pre)     & 0.234         & 0.234         & 0.147         & 0.147\\  
-      Climate controls       & No            & Yes           & No            & Yes\\  
-      Sample                 & Full          & Full          & PSM           & PSM\\  
+      Treated $\times$ Post  & 0.143$^{***}$ & 0.113$^{**}$ & 0.080$^{**}$ & 0.076$^{**}$\\   
+                             & (0.043)       & (0.034)      & (0.026)      & (0.026)\\   
+      Treated mean (pre)     & 0.235         & 0.235        & 0.143        & 0.143\\  
+      Climate controls       & No            & Yes          & No           & Yes\\  
+      Sample                 & Full          & Full         & PSM          & PSM\\  
        \\
-      Observations           & 8,633,952     & 8,633,952     & 1,899,904     & 1,899,904\\  
-      R$^2$                  & 0.07487       & 0.07587       & 0.08157       & 0.08218\\  
-      ID FE                  & Yes           & Yes           & Yes           & Yes\\  
-      year\_month FE         & Yes           & Yes           & Yes           & Yes\\  
+      Observations           & 8,624,320     & 8,624,320    & 1,886,080    & 1,886,080\\  
+      R$^2$                  & 0.07740       & 0.07836      & 0.08300      & 0.08371\\  
+      ID FE                  & Yes           & Yes          & Yes          & Yes\\  
+      year\_month FE         & Yes           & Yes          & Yes          & Yes\\  
       \bottomrule
    \end{tabular}
    

@@ -1,0 +1,34 @@
+\begin{table*}[t!]
+\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{DR-DID by Land Tenure: Forest Burned and Its Cover Three Years After the Fire}
+\label{tab:did_drdid_fireforest_byland}
+\begin{tabular}{lcccccc}
+\toprule
+ & Lg. private & Sm. private & Communal & Untitled public & Indigenous & Protected \\
+\midrule
+Forest burned & 6.06*** & 2.09*** & 8.10*** & 9.25*** & 6.40*** & 5.08*** \\
+ & (1.23) & (0.56) & (1.77) & (1.16) & (1.02) & (0.89) \\
+Treated mean (pre) & 4.09 & 1.87 & 3.61 & 3.08 & 1.18 & 0.58 \\
+[0.5em]
+Burned forest to all ag., $t+3$ & 0.63 & 0.23$^{+}$ & 0.75*** & 0.73*** & 0.13*** & 0.07* \\
+ & (0.40) & (0.12) & (0.16) & (0.11) & (0.03) & (0.03) \\
+Treated mean (pre) & 1.03 & 0.52 & 0.79 & 0.42 & 0.03 & 0.05 \\
+[0.5em]
+Burned forest to soy, $t+3$ & -0.06 & 0.02* & 0.03 & 0.06 & 0.00 & 0.00 \\
+ & (0.08) & (0.01) & (0.02) & (0.04) & (0.00) & (0.00) \\
+Treated mean (pre) & 0.09 & 0.00 & 0.04 & 0.05 & 0.00 & 0.00 \\
+[0.5em]
+Burned forest to grazing, $t+3$ & 0.29 & 0.19* & 0.30** & 3.51*** & 0.13 & 0.05 \\
+ & (0.31) & (0.08) & (0.09) & (0.82) & (0.22) & (0.03) \\
+Treated mean (pre) & 0.84 & 0.34 & 0.64 & 0.54 & 0.23 & 0.05 \\
+\midrule
+Treated & 11,339 & 5,028 & 6,564 & 25,709 & 22,135 & 24,175 \\
+Control & 2,290 & 2,440 & 9,119 & 10,632 & 5,719 & 14,696 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]
+\small
+\item \textit{Notes:} DR-DID ATT (Sant'Anna \& Zhao 2020; \texttt{did} package, Callaway \& Sant'Anna 2021) estimated separately for each tenure category. Dominant tenure = plurality (highest share $\geq$ 40\%). The trimming propensity score includes elevation, slope, 2014 forest share, log population, and pre-treatment mean precipitation and temperature. DR-DID nuisance models include elevation, slope, 2014 forest share, and log population. Symmetric PS trimming (Crump et al.\ 2009): within each tenure subset, controls with PS $<$ 0.01 and treated with PS $>$ 0.99 dropped; elevation $\leq$ 1800m for controls. Annual panel, 2015--2022. SE clustered at 20km super-grid level (bootstrap). $^{+}p<0.1$, $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$. Outcomes are indexed by the fire year $t$: Forest burned = area (hectares, of a 400 ha cell) that was forest in $t-1$ (MapBiomas LULC Collection 4, classes 3, 4, 6) and burned in $t$ (MapBiomas Fire Collection 1); the other rows are the part of that area whose cover in $t+3$ is all agriculture (pasture, soy, other cropland, mosaic), soy (Song et al.) or grazing land (pasture plus natural grassland/shrubland; pasture is also counted in all agriculture, natural grassland is not). Yearly cohorts: a pixel that burns in several years enters each year's outcome. Because the outcome in $t$ embeds cover in $t+3$, the windows of the last three pre-decree cohorts (2016--2018) end after July 2019; the specification keeps anticipation $=0$ like all other outcomes. Cover is observed to 2025, so the horizon is complete for every year of the 2015--2022 panel.
+\end{tablenotes}
+\end{table*}

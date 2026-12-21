@@ -1,31 +1,21 @@
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-# Project: Bolivia Fires
-# Purpose: Heterogeneous DR-DID by land tenure type. Recomputes plurality
-#          dominant tenure (40% share threshold), applies symmetric PS trimming
-#          [0.01, 0.99] (Crump et al. 2009), and re-runs DR-DID (C&S 2021)
-#          on each of 6 tenure subsets. Produces combined comparison tables.
-#
-# Design decisions:
-#   - Elevation <= 1800m for controls (same as 3_drdid_main.R)
-#   - Symmetric PS trimming [0.01, 0.99] (Crump et al. 2009)
-#   - Dominant tenure requires >= 40% share (consistent with 0_psm_prep.R)
-#   - 6 categories: private_large, private_small, campesino, tierra_fiscal,
-#     indigenous, protected (NPA + forest reserve)
+# Replication package: Decree 3973 and fire in Bolivia
+# Purpose: Doubly robust difference-in-differences by dominant land tenure (six
+#          categories, 40 percent share threshold), with propensity-score
+#          trimming within each tenure subsample.
 #
 # Inputs:
-#   - data/grid_month_panel_2km.rds (loaded by 1_shared_prep.R)
-#   - data/grid_psm_weights_2km.rds (loaded by 1_shared_prep.R)
+#   via code/1_shared_prep.R
+#   data/shapefiles/
 #
 # Outputs:
-#   Tables (output/tables/):
-#     - did_drdid_fire_byland.tex
-#     - did_drdid_landuse_byland.tex
-#   Figures (output/figures/):
-#     - did_drdid_byland_sample_map.pdf
-#     - did_drdid_byland_lu_coefplot.pdf
-#     - did_drdid_eventstudy_byland_{n_fires,primary_loss_km2,all_ag_sum,soy_area_km}.pdf
+#   output/tables/did_drdid_fire_byland.tex (SI Table S6), did_drdid_landuse_byland.tex (S8),
+#     did_drdid_fireforest_byland.tex (S10), did_drdid_fireforest_h1_byland.tex (S17)
+#   output/figures/did_drdid_byland_sample_map.pdf (SI Fig. S5)
+#   output/figures/did_drdid_eventstudy_byland_*.pdf (SI Figs. S8, S11-S14)
+#   output/estimates/drdid_byland_atts.csv
 #
-# RUNTIME NOTE: Expect several hours due to bootstrap SEs across 6 tenure subsets.
+# Run from the root of the replication package.
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 source("code/1_shared_prep.R")
@@ -48,9 +38,15 @@ names(tenure_labels) <- tenure_cats
 # Minimum grid threshold per tenure subset
 MIN_GRIDS <- 50
 
-# Outcomes for which to produce by-tenure event study figures
-es_outcomes <- c("n_fires", "primary_loss_km2", "all_ag_sum", "soy_area_km")
-es_labels   <- c("Total fires", "Primary forest loss", "Agriculture (total)", "Soy area")
+# Land-use outcome split (stock_idx, ff_main_idx, ff_h1_idx), plain plot labels
+# (lu_labels_plain) and table notes come from 1_shared_prep.R.
+
+# Outcomes for which to produce by-tenure event study figures: the four
+# original ones plus MapBiomas burned area and the seven fire-cohort outcomes
+# (the dynamic aggregation reuses the att_gt object fitted for the tables)
+es_outcomes <- c("n_fires", "primary_loss_ha", "all_ag_ha", "soy_area_ha",
+                 "burned_mb_ha", ff_outcomes)
+es_labels   <- c("Total fires", lu_labels_plain[es_outcomes[-1]])
 names(es_labels) <- es_outcomes
 es_fire <- intersect(es_outcomes, fire_outcomes)  # "n_fires"
 es_lu   <- intersect(es_outcomes, lu_outcomes)     # the land use ones
@@ -62,8 +58,11 @@ ps_threshold <- 0.01
 # 1. Elevation filter + pre-treatment climate means -----
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-message("\n=== Pre-treatment climate means ===")
-# Elevation filter already applied in bundled panel (controls <= 1800m).
+message("\n=== Elevation filter + pre-treatment climate means ===")
+
+# Elevation filter: keep all treated, drop controls > 1800m
+dt <- dt[treated == 1 | elevation <= 1800]
+message("After elevation filter: ", uniqueN(dt$ID), " grids")
 
 # Pre-treatment climate means (for PS trimming within tenure subsets)
 grid_covs <- dt[event_time < 0, .(
@@ -74,9 +73,11 @@ dt <- merge(dt, grid_covs, by = "ID", all.x = TRUE)
 rm(grid_covs)
 
 # Load shapefiles for by-tenure map below
-grid_sf <- st_read(file.path("data", "shapefiles/grids/grid_bolivia_2km.shp"),
+grid_sf <- st_read(file.path(data_root,
+                              "shapefiles/grids/grid_bolivia_2km.shp"),
                    quiet = TRUE)
-dept_sf <- st_read(file.path("data", "shapefiles/adm1",
+dept_sf <- st_read(file.path(data_root,
+                              "shapefiles/adm1",
                               "bol_admbnda_adm1_gov_2020514.shp"),
                    quiet = TRUE)
 
@@ -86,6 +87,7 @@ dept_sf <- st_read(file.path("data", "shapefiles/adm1",
 
 message("\n=== Computing dominant tenure (40% threshold) ===")
 
+# Compute dominant tenure on the elevation-filtered panel.
 dt <- merge(dt, compute_dominant_tenure(dt), by = "ID")
 
 message("Panel after tenure assignment (6 categories): ", uniqueN(dt$ID), " grids, ",
@@ -102,6 +104,7 @@ for (t in tenure_cats) {
 #--- Map of treated vs control by tenure ---
 message("\n=== Map of trimmed sample by land tenure ===")
 
+# Build one-row-per-grid table with tenure + treatment status
 grid_map_dt <- dt[, .(treated = treated[1], dominant_tenure = dominant_tenure[1]), by = ID]
 grid_map_dt[, status := fifelse(treated == 1, "Treated", "Control")]
 grid_map_dt[, tenure_label := tenure_labels[dominant_tenure]]
@@ -159,6 +162,14 @@ fire_n_treated <- setNames(rep(NA_integer_, length(tenure_cats)), tenure_cats)
 fire_n_control <- setNames(rep(NA_integer_, length(tenure_cats)), tenure_cats)
 lu_n_treated   <- setNames(rep(NA_integer_, length(tenure_cats)), tenure_cats)
 lu_n_control   <- setNames(rep(NA_integer_, length(tenure_cats)), tenure_cats)
+# Treated pre-treatment means on the trimmed, balanced analysis samples
+# (filled inside the loop)
+fire_treat_means <- matrix(NA_real_, nrow = length(fire_outcomes),
+                           ncol = length(tenure_cats),
+                           dimnames = list(fire_outcomes, tenure_cats))
+lu_treat_means <- matrix(NA_real_, nrow = length(lu_outcomes),
+                         ncol = length(tenure_cats),
+                         dimnames = list(lu_outcomes, tenure_cats))
 
 for (tenure in tenure_cats) {
   message("\n", strrep("=", 70))
@@ -171,6 +182,9 @@ for (tenure in tenure_cats) {
   message("Grids: ", n_treated, " treated, ", n_control, " control")
 
   # Within-subsample PS trimming [0.01, 0.99]
+  # Within tenure subsets, covariates can near-perfectly separate treated from
+  # control (e.g., large private: all treated in SC/Beni, all controls elsewhere).
+  # Trim within each subset to ensure att_gt's internal PS stays well-behaved.
   grid_sub <- dt_sub[, .(
     treated = treated[1], elevation = elevation[1], slope = slope[1],
     pct_forest2014 = pct_forest2014[1], log_pop = log1p(population[1]),
@@ -188,13 +202,13 @@ for (tenure in tenure_cats) {
     n_treated <- uniqueN(dt_sub$ID[dt_sub$treated == 1])
     n_control <- uniqueN(dt_sub$ID[dt_sub$treated == 0])
     message("  Within-subsample PS trimming: dropped ", length(drop_sub),
-            " grids -> ", n_treated, " treated, ", n_control, " control")
+            " grids → ", n_treated, " treated, ", n_control, " control")
   }
   rm(grid_sub, ps_sub, drop_sub)
 
   # Check minimum sample
   if (n_treated < MIN_GRIDS || n_control < MIN_GRIDS) {
-    message("  WARNING: Skipping -- insufficient grids (need >= ", MIN_GRIDS,
+    message("  WARNING: Skipping — insufficient grids (need >= ", MIN_GRIDS,
             " treated AND control)")
     all_fire_atts[[tenure]] <- data.table(
       tenure = tenure, outcome = fire_outcomes, att = NA_real_, se = NA_real_
@@ -238,6 +252,10 @@ for (tenure in tenure_cats) {
   # Record analysis-sample counts (after balancing)
   fire_n_treated[tenure] <- uniqueN(dt_fire_sub$ID[dt_fire_sub$treated == 1])
   fire_n_control[tenure] <- uniqueN(dt_fire_sub$ID[dt_fire_sub$treated == 0])
+  # Treated pre-decree mean on this trimmed, balanced fire panel
+  # (fire-season months, years <= 2018 = the main script's event_time < 0)
+  fire_treat_means[, tenure] <- sapply(fire_outcomes, function(y)
+    mean(dt_fire_sub[treated == 1 & year <= 2018][[y]], na.rm = TRUE))
 
   #--- 4b. Annual land use panel (2015-2022) ---
   message("  Building annual land use panel...")
@@ -256,6 +274,9 @@ for (tenure in tenure_cats) {
   # Record analysis-sample counts
   lu_n_treated[tenure] <- uniqueN(dt_year_sub$ID[dt_year_sub$treated == 1])
   lu_n_control[tenure] <- uniqueN(dt_year_sub$ID[dt_year_sub$treated == 0])
+  # Treated pre-decree mean on this trimmed annual panel
+  lu_treat_means[, tenure] <- sapply(lu_outcomes, function(y)
+    mean(dt_year_sub[treated == 1 & year < 2019][[y]], na.rm = TRUE))
 
   #--- 4c. DR-DID: Fire outcomes ---
   message("\n  DR-DID: Fire outcomes")
@@ -363,15 +384,19 @@ lu_atts   <- rbindlist(all_lu_atts)
 
 build_byland_tex <- function(atts_dt, outcome_vec, label_vec, caption, label_tag,
                              filename, panel_type, treated_means = NULL,
-                             n_treated_vec = NULL, n_control_vec = NULL) {
+                             n_treated_vec = NULL, n_control_vec = NULL,
+                             digits = 3, notes_extra = "", compact = FALSE) {
   n_tenures <- length(tenure_cats)
+  fmt <- paste0("%.", digits, "f")
 
   # Header row
   col_header <- paste(paste0("& ", tenure_labels[tenure_cats]), collapse = " ")
   tex <- c(
     "\\begin{table*}[t!]",
     "\\centering",
-    "\\small",
+    # compact: \footnotesize + 4pt column padding so the 4-decimal fire-cohort
+    # table with its long row labels fits a 6.5in text width
+    if (compact) "\\footnotesize\\setlength{\\tabcolsep}{4pt}" else "\\small",
     paste0("\\caption{", caption, "}"),
     paste0("\\label{tab:", label_tag, "}"),
     paste0("\\begin{tabular}{l", paste(rep("c", n_tenures), collapse = ""), "}"),
@@ -394,13 +419,13 @@ build_byland_tex <- function(atts_dt, outcome_vec, label_vec, caption, label_tag
         se_cells[j] <- ""
       } else {
         p_val <- 2 * pnorm(-abs(row$att / row$se))
-        cells[j] <- paste0(sprintf("%.3f", row$att), add_stars(p_val))
-        se_cells[j] <- paste0("(", sprintf("%.3f", row$se), ")")
+        cells[j] <- paste0(sprintf(fmt, row$att), add_stars(p_val))
+        se_cells[j] <- paste0("(", sprintf(fmt, row$se), ")")
       }
       # Treated pre-treatment mean
       if (!is.null(treated_means) && y %in% rownames(treated_means) &&
           t %in% colnames(treated_means)) {
-        cm_cells[j] <- sprintf("%.3f", treated_means[y, t])
+        cm_cells[j] <- sprintf(fmt, treated_means[y, t])
       } else {
         cm_cells[j] <- ""
       }
@@ -426,7 +451,8 @@ build_byland_tex <- function(atts_dt, outcome_vec, label_vec, caption, label_tag
     "elevation $\\leq$ 1800m for controls. ",
     panel_type, ". ",
     "SE clustered at 20km super-grid level (bootstrap). ",
-    "$^{+}p<0.1$, $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$."
+    "$^{+}p<0.1$, $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$. ",
+    notes_extra
   )
 
   # Sample size rows
@@ -464,32 +490,6 @@ build_byland_tex <- function(atts_dt, outcome_vec, label_vec, caption, label_tag
   message("Exported: ", file.path(tab_dir, filename))
 }
 
-# Compute treated pre-treatment means per tenure x outcome
-fire_treat_means <- matrix(NA_real_, nrow = length(fire_outcomes),
-                           ncol = length(tenure_cats),
-                           dimnames = list(fire_outcomes, tenure_cats))
-lu_treat_means <- matrix(NA_real_, nrow = length(lu_outcomes),
-                         ncol = length(tenure_cats),
-                         dimnames = list(lu_outcomes, tenure_cats))
-
-for (tenure in tenure_cats) {
-  dt_sub <- dt[dominant_tenure == tenure]
-  # Fire: treated grids, pre-treatment, fire season
-  dt_fire_pre <- dt_sub[treated == 1 & month %in% 7:10 & year %in% 2015:2018]
-  for (y in fire_outcomes) {
-    if (nrow(dt_fire_pre) > 0) {
-      fire_treat_means[y, tenure] <- mean(dt_fire_pre[[y]], na.rm = TRUE)
-    }
-  }
-  # Land use: treated grids, pre-treatment (annual, year < 2019)
-  dt_lu_pre <- build_annual_panel(dt_sub[treated == 1 & year %in% 2015:2018])
-  for (y in lu_outcomes) {
-    if (nrow(dt_lu_pre) > 0) {
-      lu_treat_means[y, tenure] <- mean(dt_lu_pre[[y]], na.rm = TRUE)
-    }
-  }
-}
-
 build_byland_tex(
   fire_atts, fire_outcomes, fire_labels,
   caption = "DR-DID by Land Tenure: Fire Outcomes",
@@ -501,15 +501,48 @@ build_byland_tex(
   n_control_vec = fire_n_control
 )
 
+# Land use split into stock outcomes, the main cohort table (forest burned +
+# t+3) and the t+1 robustness table (indices and notes from
+# 1_shared_prep.R, same split as 3_drdid_main.R)
 build_byland_tex(
-  lu_atts, lu_outcomes, lu_labels,
+  lu_atts, lu_outcomes[stock_idx], lu_labels[stock_idx],
   caption = "DR-DID by Land Tenure: Land Use Outcomes",
   label_tag = "did_drdid_landuse_byland",
   filename = "did_drdid_landuse_byland.tex",
   panel_type = "Annual panel, 2015--2022",
   treated_means = lu_treat_means,
   n_treated_vec = lu_n_treated,
-  n_control_vec = lu_n_control
+  n_control_vec = lu_n_control,
+  digits = 2,            # hectares
+  notes_extra = notes_stock
+)
+
+build_byland_tex(
+  lu_atts, lu_outcomes[ff_main_idx], lu_labels[ff_main_idx],
+  caption = "DR-DID by Land Tenure: Forest Burned and Its Cover Three Years After the Fire",
+  label_tag = "did_drdid_fireforest_byland",
+  filename = "did_drdid_fireforest_byland.tex",
+  panel_type = "Annual panel, 2015--2022",
+  treated_means = lu_treat_means,
+  n_treated_vec = lu_n_treated,
+  n_control_vec = lu_n_control,
+  digits = 2,
+  compact = TRUE,
+  notes_extra = notes_ff_main
+)
+
+build_byland_tex(
+  lu_atts, lu_outcomes[ff_h1_idx], lu_labels[ff_h1_idx],
+  caption = "DR-DID by Land Tenure: Cover of Burned Forest One Year After the Fire (Robustness)",
+  label_tag = "did_drdid_fireforest_h1_byland",
+  filename = "did_drdid_fireforest_h1_byland.tex",
+  panel_type = "Annual panel, 2015--2022",
+  treated_means = lu_treat_means,
+  n_treated_vec = lu_n_treated,
+  n_control_vec = lu_n_control,
+  digits = 2,
+  compact = TRUE,
+  notes_extra = notes_ff_h1
 )
 
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -518,32 +551,74 @@ build_byland_tex(
 
 message("\n=== Land use coefficient plot by tenure ===")
 
-lu_plot <- lu_atts[!is.na(att)]
-lu_plot[, `:=`(
-  ci_low  = att - 1.96 * se,
-  ci_high = att + 1.96 * se
-)]
+# One panel per outcome, tenures on the y axis, stock outcomes only. Strip
+# labels use the plain (math-free) versions of lu_labels. The fire-cohort
+# outcomes are plotted together with the pooled estimates in
+# 8_drdid_coefplots.R, from the CSV written in section 5d.
+coefplot_byland <- function(outs, filename, ncol, width, height) {
+  lu_plot <- lu_atts[outcome %in% outs & !is.na(att)]
+  if (nrow(lu_plot) == 0) {
+    message("  Skipping ", filename, " — no estimates")
+    return(invisible(NULL))
+  }
+  lu_plot[, `:=`(
+    ci_low  = att - 1.96 * se,
+    ci_high = att + 1.96 * se
+  )]
+  lu_plot[, outcome_label := factor(lu_labels_plain[outcome],
+                                    levels = lu_labels_plain[outs])]
+  lu_plot[, tenure_label := factor(tenure_labels[tenure], levels = rev(tenure_labels))]
 
-lu_label_map <- setNames(lu_labels, lu_outcomes)
-lu_plot[, outcome_label := factor(lu_label_map[outcome], levels = lu_labels)]
-lu_plot[, tenure_label := factor(tenure_labels[tenure], levels = rev(tenure_labels))]
+  p <- ggplot(lu_plot, aes(x = att, y = tenure_label)) +
+    geom_vline(xintercept = 0, linetype = "dashed", color = "grey50") +
+    geom_pointrange(aes(xmin = ci_low, xmax = ci_high), size = 0.4) +
+    facet_wrap(~ outcome_label, scales = "free_x", ncol = ncol) +
+    scale_x_continuous(labels = scales::label_number()) +  # no 5e-04 ticks
+    labs(x = "ATT (ha per cell-year, 95% CI)", y = NULL) +
+    theme_minimal(base_size = 11) +
+    theme(
+      strip.text = element_text(face = "bold"),
+      panel.grid.minor = element_blank()
+    )
 
-p_lu_coef <- ggplot(lu_plot, aes(x = att, y = tenure_label)) +
-  geom_vline(xintercept = 0, linetype = "dashed", color = "grey50") +
-  geom_pointrange(aes(xmin = ci_low, xmax = ci_high), size = 0.4) +
-  facet_wrap(~ outcome_label, scales = "free_x", ncol = 3) +
-  labs(x = "ATT estimate (95% CI)", y = NULL) +
-  theme_minimal(base_size = 11) +
-  theme(
-    strip.text = element_text(face = "bold"),
-    panel.grid.minor = element_blank()
-  )
+  ggsave(file.path(fig_dir, filename), p, width = width, height = height,
+         device = cairo_pdf)
+  message("Exported: ", file.path(fig_dir, filename))
+}
 
-ggsave(file.path(fig_dir, "did_drdid_byland_lu_coefplot.pdf"),
-       p_lu_coef, width = 10, height = 6, device = cairo_pdf)
-message("Exported: ", file.path(fig_dir, "did_drdid_byland_lu_coefplot.pdf"))
+coefplot_byland(lu_outcomes[stock_idx], "did_drdid_byland_lu_coefplot.pdf",
+                ncol = 3, width = 10, height = 6)
 
-rm(lu_plot, p_lu_coef)
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+# 5d. Export by-tenure ATT estimates -----
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+# One row per tenure x outcome with the numbers behind the tables above, read
+# by 8_drdid_coefplots.R together with the pooled estimates of 3_drdid_main.R
+#. SEs are the bootstrap SEs clustered on 20 km super-grids;
+# tenure subsets are trimmed on their own propensity score.
+message("\n=== Exporting by-tenure ATT estimates ===")
+
+labels_all <- c(setNames(fire_labels, fire_outcomes), lu_labels_plain)
+byland_atts <- rbind(
+  copy(fire_atts)[, `:=`(panel = "fire_season",
+                         n_treated = fire_n_treated[tenure],
+                         n_control = fire_n_control[tenure],
+                         treated_mean_pre = fire_treat_means[cbind(outcome, tenure)])],
+  copy(lu_atts)[, `:=`(panel = "annual",
+                       n_treated = lu_n_treated[tenure],
+                       n_control = lu_n_control[tenure],
+                       treated_mean_pre = lu_treat_means[cbind(outcome, tenure)])]
+)
+byland_atts[, tenure_label := tenure_labels[tenure]]
+byland_atts[, label := labels_all[outcome]]
+setcolorder(byland_atts, c("panel", "tenure", "tenure_label", "outcome", "label",
+                           "att", "se", "n_treated", "n_control", "treated_mean_pre"))
+stopifnot(nrow(byland_atts) ==
+            length(tenure_cats) * (length(fire_outcomes) + length(lu_outcomes)))
+fwrite(byland_atts, file.path(estimates_dir, "drdid_byland_atts.csv"))
+message("Exported: ", file.path(estimates_dir, "drdid_byland_atts.csv"),
+        " (", nrow(byland_atts), " rows)")
 
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 # 5c. By-tenure event study figures (selected outcomes) -----
@@ -562,7 +637,7 @@ for (y in es_outcomes) {
   }))
 
   if (nrow(es_all) == 0) {
-    message("  Skipping ", y, " -- no event study data for any tenure")
+    message("  Skipping ", y, " — no event study data for any tenure")
     next
   }
 
@@ -582,7 +657,8 @@ for (y in es_outcomes) {
     geom_point(size = 1, color = "#1f77b4") +
     geom_line(linewidth = 0.3, color = "#1f77b4") +
     facet_wrap(~ tenure_label, nrow = 3, scales = "free_y") +
-    labs(x = x_lab, y = paste0("ATT on ", tolower(es_labels[y]))) +
+    labs(x = x_lab, y = paste0("ATT on ", sub("^(.)", "\\L\\1", es_labels[y], perl = TRUE),
+                               if (y %in% es_lu) " (ha)" else "")) +
     theme_minimal(base_size = 10) +
     theme(strip.text = element_text(face = "bold", size = 9))
 
@@ -591,14 +667,16 @@ for (y in es_outcomes) {
   message("  Exported: ", basename(out_file))
 }
 
-rm(all_es_dyn)
-
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 # 6. Pre-treatment diagnostics -----
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 message("\n=== Pre-treatment ATT(g,t) diagnostics ===")
 message("(Checking for systematic pre-trend violations per tenure)")
+
+# Uses stored all_es_dyn objects from Section 4 (n_fires is in es_fire so
+# its agg_dyn was saved under paste(tenure, "n_fires", sep = "|")).
+# This avoids re-running att_gt and ensures diagnostics match the trimmed sample.
 
 message("\n--- Quick pre-treatment check (n_fires by tenure) ---")
 
@@ -625,6 +703,10 @@ for (tenure in tenure_cats) {
   }
 }
 
+# Section 6 reads all_es_dyn; it was previously removed at the end of 5c, which
+# stopped the script here.
+rm(all_es_dyn)
+
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 # 7. Summary -----
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -641,4 +723,4 @@ for (t in tenure_cats) {
           n_estimated_lu, "/", length(lu_outcomes), " land use outcomes estimated")
 }
 
-message("\n=== Script 4 (drdid_byland) complete ===")
+message("\n=== Script 4_drdid_byland.R complete ===")

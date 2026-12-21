@@ -1,24 +1,32 @@
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-# Project: Bolivia Fires
-# Purpose: TWFE and event study estimation of Decree 3973 effects on fires
-#          and land use. Runs full and PSM-matched specifications with and
-#          without climate controls. Fire outcomes restricted to fire season
-#          months (Jul-Oct). Includes Poisson robustness and heterogeneity by
-#          land tenure.
+# Replication package: Decree 3973 and fire in Bolivia
+# Purpose: Two-way fixed effects estimates of the effect of Decree 3973 on fire
+#          detections, on the full and propensity-score-matched samples.
 #
 # Inputs:
-#   - data/grid_month_panel_2km.rds
-#   - data/grid_psm_weights_2km.rds
+#   via code/1_shared_prep.R
+#   data/grid_month_fire_highland_2km.rds
 #
 # Outputs:
-#   Tables (output/tables/):
-#     - did_fire_n_fires.tex
+#   output/tables/did_fire_n_fires.tex (SI Table S11)
+#
+# Run from the root of the replication package.
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 source("code/1_shared_prep.R")
 
+# The full-sample columns use every grid cell in Bolivia. The bundled panel
+# holds lowland cells only (controls at or below 1800 m), so the highland
+# control cells are appended here for the fire-season months.
+highland <- readRDS(file.path(data_root, "grid_month_fire_highland_2km.rds"))
+setDT(highland)
+highland[, `:=`(psm_matched = FALSE, psm_weight = 0)]
+dt_fire <- rbind(dt_fire, highland, fill = TRUE)
+message("Fire-season panel with highland controls: ",
+        format(nrow(dt_fire), big.mark = ","), " rows")
+
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-# 3. TWFE -- Fire outcomes (monthly) -----
+# 3. TWFE — Fire outcomes (monthly) -----
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 message("\n=== TWFE: Fire count (n_fires) ===")
@@ -47,7 +55,7 @@ etable(mods,
        file = file.path(tab_dir, "did_fire_n_fires.tex"),
        replace = TRUE,
        digits = 3,
-       title = "TWFE: Total fires",
+       title = "TWFE: Total Fire Count",
        label = "tab:did_fire_n_fires",
        dict = c(
          "treated:post_decree" = "Treated $\\times$ Post",

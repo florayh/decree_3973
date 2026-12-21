@@ -1,0 +1,62 @@
+\begin{table*}[t!]
+\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{DR-DID by Land Tenure on Fire Outcomes under Three Counting Methods}
+\label{tab:did_drdid_fire_byland_method_comparison}
+\begin{tabular}{lcccccc}
+\toprule
+ & Lg. private & Sm. private & Communal & Untitled public & Indigenous & Protected \\
+\midrule
+\multicolumn{7}{l}{\textit{Total fires}} \\
+\quad Suomi NPP only & 0.159** & 0.004 & 0.158*** & 0.290*** & 0.351* & 0.127*** \\
+ & (0.055) & (0.043) & (0.037) & (0.028) & (0.143) & (0.027) \\
+ & [36\%] & [1\%] & [42\%] & [119\%] & [338\%] & [115\%] \\
+\quad All satellites & 0.448*** & 0.058 & 0.352*** & 0.568*** & 0.502*** & 0.246*** \\
+ & (0.074) & (0.051) & (0.058) & (0.042) & (0.140) & (0.040) \\
+ & [102\%] & [18\%] & [94\%] & [233\%] & [484\%] & [221\%] \\
+\quad One per cell per day & 0.269*** & 0.012 & 0.256*** & 0.410*** & 0.398*** & 0.181*** \\
+ & (0.056) & (0.045) & (0.046) & (0.031) & (0.120) & (0.031) \\
+ & [71\%] & [4\%] & [76\%] & [188\%] & [419\%] & [176\%] \\
+[0.5em]
+\multicolumn{7}{l}{\textit{Natural grass fires}} \\
+\quad Suomi NPP only & 0.021 & 0.011* & 0.022*** & 0.038*** & 0.075 & 0.007 \\
+ & (0.017) & (0.005) & (0.005) & (0.007) & (0.065) & (0.011) \\
+ & [42\%] & [72\%] & [82\%] & [102\%] & [206\%] & [22\%] \\
+\quad All satellites & 0.042 & 0.026*** & 0.036*** & 0.074*** & 0.088 & 0.016 \\
+ & (0.029) & (0.008) & (0.010) & (0.013) & (0.064) & (0.015) \\
+ & [85\%] & [168\%] & [138\%] & [199\%] & [242\%] & [48\%] \\
+\quad One per cell per day & 0.026 & 0.020*** & 0.029*** & 0.055*** & 0.075 & 0.010 \\
+ & (0.026) & (0.006) & (0.008) & (0.010) & (0.056) & (0.012) \\
+ & [59\%] & [141\%] & [117\%] & [161\%] & [225\%] & [34\%] \\
+[0.5em]
+\multicolumn{7}{l}{\textit{Forest/other veg. fires}} \\
+\quad Suomi NPP only & 0.098* & 0.052* & 0.141*** & 0.222*** & 0.273*** & 0.123*** \\
+ & (0.043) & (0.026) & (0.030) & (0.025) & (0.076) & (0.020) \\
+ & [33\%] & [28\%] & [58\%] & [133\%] & [441\%] & [188\%] \\
+\quad All satellites & 0.289*** & 0.104** & 0.300*** & 0.420*** & 0.405*** & 0.228*** \\
+ & (0.054) & (0.033) & (0.044) & (0.036) & (0.078) & (0.035) \\
+ & [98\%] & [56\%] & [122\%] & [252\%] & [654\%] & [350\%] \\
+\quad One per cell per day & 0.178*** & 0.065* & 0.219*** & 0.305*** & 0.317*** & 0.171*** \\
+ & (0.041) & (0.026) & (0.035) & (0.027) & (0.065) & (0.025) \\
+ & [71\%] & [39\%] & [99\%] & [207\%] & [559\%] & [284\%] \\
+[0.5em]
+\multicolumn{7}{l}{\textit{Ag. land fires}} \\
+\quad Suomi NPP only & 0.040* & -0.059* & -0.005 & 0.030*** & 0.002 & -0.003 \\
+ & (0.020) & (0.023) & (0.013) & (0.008) & (0.002) & (0.002) \\
+ & [43\%] & [-48\%] & [-5\%] & [74\%] & [44\%] & [-22\%] \\
+\quad All satellites & 0.117*** & -0.072* & 0.016 & 0.073*** & 0.009** & 0.001 \\
+ & (0.029) & (0.034) & (0.020) & (0.013) & (0.003) & (0.003) \\
+ & [126\%] & [-58\%] & [15\%] & [183\%] & [163\%] & [7\%] \\
+\quad One per cell per day & 0.065** & -0.073* & 0.008 & 0.049*** & 0.006* & -0.001 \\
+ & (0.021) & (0.031) & (0.016) & (0.010) & (0.002) & (0.003) \\
+ & [81\%] & [-64\%] & [8\%] & [136\%] & [122\%] & [-11\%] \\
+\midrule
+Treated & 11,339 & 5,028 & 6,564 & 25,709 & 22,135 & 24,175 \\
+Control & 2,290 & 2,440 & 9,119 & 10,632 & 5,719 & 14,696 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]
+\small
+\item \textit{Notes:} DR-DID ATT (Sant'Anna \& Zhao 2020; \texttt{did} package, Callaway \& Sant'Anna 2021) estimated separately for each tenure category, with the standard error in parentheses and the ATT as a percent of the treated pre-decree mean in brackets. Sample and specification as in the main by-tenure fire table: dominant tenure by plurality ($\geq$ 40\%), symmetric PS trimming at 0.01 within each tenure subset, fire season (Jul--Oct), 2015--2022, SE clustered at 20km super-grid level (bootstrap). $^{+}p<0.1$, $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$. Suomi NPP only: the main specification, with counts from Suomi NPP detections. All satellites: Suomi NPP pooled with NOAA-20 from 4 December 2019. One per cell per day: detections from all satellites collapsed to at most one per 375 m cell per calendar date (UTC). Within each tenure category the three methods use the same grid cells; only the fire counts differ. The treated pre-decree mean is that of the same count.
+\end{tablenotes}
+\end{table*}

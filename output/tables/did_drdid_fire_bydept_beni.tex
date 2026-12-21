@@ -7,28 +7,28 @@
 \toprule
  & Lg. private & Sm. private & Communal & Untitled public & Indigenous & Protected \\
 \midrule
-Total fires & 0.197 & 0.267 & 0.211*** & 0.473*** & 0.370$^{+}$ & 0.098 \\
- & (0.162) & (0.171) & (0.047) & (0.053) & (0.214) & (0.084) \\
-Treated mean (pre) & 0.374 & 0.392 & 0.184 & 0.265 & 0.143 & 0.212 \\
+Total fires & 0.043 & -0.063 & 0.066* & 0.176*** & 0.297 & 0.014 \\
+ & (0.106) & (0.084) & (0.030) & (0.041) & (0.237) & (0.056) \\
+Treated mean (pre) & 0.275 & 0.392 & 0.184 & 0.207 & 0.143 & 0.212 \\
 [0.5em]
-Natural grass fires & -0.002 & 0.191** & 0.056* & 0.243*** & 0.244 & -0.058 \\
- & (0.145) & (0.060) & (0.022) & (0.041) & (0.182) & (0.040) \\
-Treated mean (pre) & 0.156 & 0.082 & 0.037 & 0.107 & 0.059 & 0.082 \\
+Natural grass fires & -0.032 & 0.051* & 0.020$^{+}$ & 0.044 & 0.131 & -0.041 \\
+ & (0.064) & (0.026) & (0.012) & (0.034) & (0.106) & (0.031) \\
+Treated mean (pre) & 0.112 & 0.050 & 0.029 & 0.073 & 0.061 & 0.070 \\
 [0.5em]
-Forest/other veg. fires & 0.185*** & 0.094 & 0.126*** & 0.196*** & 0.127*** & 0.166** \\
- & (0.042) & (0.061) & (0.030) & (0.019) & (0.034) & (0.052) \\
-Treated mean (pre) & 0.198 & 0.164 & 0.092 & 0.139 & 0.081 & 0.122 \\
+Forest/other veg. fires & 0.035 & 0.006 & 0.039$^{+}$ & 0.084*** & 0.166 & 0.066* \\
+ & (0.045) & (0.042) & (0.020) & (0.011) & (0.131) & (0.033) \\
+Treated mean (pre) & 0.102 & 0.169 & 0.096 & 0.097 & 0.075 & 0.122 \\
 [0.5em]
-Ag. land fires & 0.013 & -0.018 & 0.029 & 0.034* & -0.001 & -0.011* \\
- & (0.027) & (0.119) & (0.022) & (0.014) & (0.003) & (0.005) \\
-Treated mean (pre) & 0.020 & 0.147 & 0.055 & 0.019 & 0.003 & 0.008 \\
+Ag. land fires & 0.039$^{+}$ & -0.119** & 0.007 & 0.049** & 0.001 & -0.010 \\
+ & (0.023) & (0.042) & (0.013) & (0.016) & (0.003) & (0.008) \\
+Treated mean (pre) & 0.061 & 0.173 & 0.060 & 0.037 & 0.007 & 0.020 \\
 \midrule
-Treated & 2,536 & 756 & 3,659 & 13,268 & 10,297 & 7,118 \\
-Control & 524 & 821 & 7,687 & 8,687 & 4,221 & 13,046 \\
+Treated & 2,598 & 746 & 3,659 & 10,034 & 10,297 & 7,118 \\
+Control & 514 & 813 & 7,671 & 8,690 & 4,227 & 13,018 \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}[flushleft]
 \small
-\item \textit{Notes:} DR-DID ATT (Sant'Anna \& Zhao 2020; \texttt{did} package, Callaway \& Sant'Anna 2021) estimated separately for each tenure category. Treated grids restricted to Beni department; controls pool all non-treated departments. Dominant tenure = plurality (highest share $\geq$ 40\%); protected share is the capped sum of NPA and forest reserve coverage. Propensity score trimming and DR-DID nuisance models both include elevation, slope, 2014 forest share, and log population. Symmetric PS trimming (Crump et al.\ 2009): within each tenure subset, controls with PS $<$ 0.01 and treated with PS $>$ 0.99 dropped; elevation $\leq$ 1800m for controls. Fire season (Jul--Oct), 2015--2022. SE clustered at 20km super-grid level (bootstrap). $^{+}p<0.1$, $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$.
+\item \textit{Notes:} DR-DID ATT (Sant'Anna \& Zhao 2020; \texttt{did} package, Callaway \& Sant'Anna 2021) estimated separately for each tenure category. Treated grids restricted to Beni department; controls pool all non-treated departments. Dominant tenure = plurality (highest share $\geq$ 40\%); protected share is the capped sum of NPA and forest reserve coverage. Propensity score trimming and DR-DID nuisance models both include elevation, slope, 2014 forest share, and log population. Symmetric PS trimming (Crump et al.\ 2009): within each tenure subset, controls with PS $<$ 0.01 and treated with PS $>$ 0.99 dropped, and any cell with PS $\geq$ 0.999 (the estimator's overlap cutoff); the score is refitted and the rule repeated until no cell is dropped; elevation $\leq$ 1800m for controls. Fire season (Jul--Oct), 2015--2022. SE clustered at 20km super-grid level (bootstrap). $^{+}p<0.1$, $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$. 
 \end{tablenotes}
 \end{table}
